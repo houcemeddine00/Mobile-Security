@@ -1,0 +1,20 @@
+# Observation only. The bundled agent reads metadata and never changes a return value,
+# disables certificate validation or records secret values.
+java_bridge: frida-java-bridge@7     # npm package compiled into the agent (Frida 17 no longer bundles it)
+observe_seconds: 60
+timeouts: {attach: 30, compile: 180}
+server_paths:                        # where to look for frida-server when reading its version
+  - /data/local/tmp/frida-server
+hooks:                               # switch off individual observers if an application is unstable
+  storage: true
+  crypto: true
+  tls: true
+  network: true
+  webview: true
+  logs: true
+# Names that suggest sensitive content in preference keys and file names.
+sensitive_names: '(?i)pass(word|wd)?|token|secret|pin\b|otp|session|jwt|auth|cvv|card|private.?key'
+weak_algorithms:                     # regular expression -> reason
+  '(?i)^(DES|DESede|RC2|RC4|ARCFOUR|Blowfish)\b': obsolete cipher
+  '(?i)^AES$|/ECB/': ECB mode (also the default of plain "AES") reveals patterns
+  '(?i)^(MD2|MD4|MD5|SHA-?1)$': broken hash if used for security

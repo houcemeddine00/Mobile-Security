@@ -1,0 +1,21 @@
+{
+  "version": "v4.7.2 (SAMPLE DATA)", "app_name": "Sample Shop", "package_name": "com.example.sampleshop", "version_name": "1.2.0",
+  "min_sdk": "23", "target_sdk": "34", "main_activity": "com.example.sampleshop.MainActivity", "md5": "0123456789abcdef0123456789abcdef",
+  "exported_count": {"exported_activities": 1, "exported_services": 0, "exported_receivers": 0, "exported_providers": 1},
+  "permissions": {"android.permission.CAMERA": {"status": "dangerous", "info": "take pictures", "description": "Camera access"}, "android.permission.INTERNET": {"status": "normal", "info": "full Internet access", "description": "Sockets"}},
+  "manifest_analysis": {"manifest_findings": [
+    {"rule": "app_is_debuggable", "title": "Debug Enabled For App <br>[android:debuggable=true]", "severity": "high", "description": "Debugging was enabled on the app.", "name": "Debug Enabled", "component": []},
+    {"rule": "clear_text_traffic", "title": "Clear text traffic is Enabled For App <br>[android:usesCleartextTraffic=true]", "severity": "high", "description": "The app intends to use cleartext network traffic.", "name": "Cleartext", "component": []},
+    {"rule": "explicitly_exported", "title": "<strong>Content Provider</strong> (com.example.sampleshop.OrdersProvider) is not Protected. <br>[android:exported=true]", "severity": "warning", "description": "A Content Provider is shared with other apps.", "name": "Exported", "component": ["com.example.sampleshop.OrdersProvider"]}
+  ], "manifest_summary": {"high": 2, "warning": 1, "info": 0}},
+  "network_security": {"network_findings": [], "network_summary": {}},
+  "certificate_analysis": {"certificate_info": "SAMPLE", "certificate_findings": [["secure", "Application is signed with a code signing certificate", "Signed Application"]]},
+  "code_analysis": {"findings": {
+    "android_aes_ecb": {"files": {"com/example/sampleshop/crypto/Vault.java": "41,57"}, "metadata": {"cwe": "CWE-327: Use of a Broken or Risky Cryptographic Algorithm", "owasp-mobile": "M5: Insufficient Cryptography", "masvs": "MSTG-CRYPTO-2", "description": "The App uses ECB mode in Cryptographic encryption algorithm.", "severity": "high"}},
+    "android_logging": {"files": {"com/example/sampleshop/net/Api.java": "88"}, "metadata": {"cwe": "CWE-532", "description": "The App logs information. Sensitive information should never be logged.", "severity": "info"}},
+    "android_ssl_pinning": {"files": {"com/example/sampleshop/net/Client.java": "30"}, "metadata": {"description": "This App uses SSL certificate pinning.", "severity": "secure"}}
+  }, "summary": {}},
+  "binary_analysis": [], "secrets": ["\"payment_api_key\" : \"SAMPLE-not-a-real-key-000\""], "firebase_urls": [],
+  "trackers": {"detected_trackers": 1, "total_trackers": 432, "trackers": [{"name": "Sample Analytics", "categories": "Analytics", "url": "https://example.com"}]},
+  "domains": {"api.sampleshop.example": {"bad": "no"}}, "sbom": {"sbom_versioned": ["androidx.core:core@1.13.1"], "sbom_packages": ["com.example"]}
+}

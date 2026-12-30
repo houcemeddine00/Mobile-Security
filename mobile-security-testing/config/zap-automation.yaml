@@ -1,0 +1,75 @@
+# Settings of the ZAP stage and the Automation Framework plans it runs.
+# zap-runner.py replaces the ${...} placeholders; the rendered plans are saved in zap/.
+runner:
+  image: zaproxy/zap-stable
+  container: mst-zap
+  port: 8090                  # published on 127.0.0.1 only
+  emulator_host: 10.0.2.2     # the host as seen from the Android emulator
+  timeouts: {pull: 1200, startup: 180, plan: 900, active_grace: 120}
+  max_messages: 5000          # upper limit of messages read for the traffic summary
+  # Requests of Android itself, which share the device proxy. They are never blamed on the application.
+  system_hosts: '(^|\.)(connectivitycheck\.(gstatic|android)\.com|clients\d*\.google\.com|play\.googleapis\.com|android\.googleapis\.com|time\.android\.com|update\.googleapis\.com)$|^www\.google\.com$'
+
+# Applied before traffic is captured.
+capture_plan:
+  env: &env
+    contexts:
+      - name: mobile-assessment
+        urls: ${TARGET_URLS}
+        includePaths: ${INCLUDE_PATHS}
+        excludePaths: []
+    parameters: {failOnError: true, failOnWarning: false, progressToStdout: true}
+  jobs:
+    - type: passiveScan-config
+      parameters: {maxAlertsPerRule: 20, scanOnlyInScope: false, enableTags: false}
+
+# Applied after the application has been used through the proxy.
+analysis_plan:
+  env: *env
+  jobs:
+    - type: passiveScan-wait
+      parameters: {maxDuration: 10}
+    - type: report
+      parameters: {template: traditional-html, reportDir: '${REPORT_DIR}', reportFile: zap-report.html, reportTitle: Mobile backend traffic - ZAP report, displayReport: false}
+    - type: report
+      parameters: {template: traditional-json, reportDir: '${REPORT_DIR}', reportFile: zap-report.json, reportTitle: Mobile backend traffic - ZAP report, displayReport: false}
+
+# Only with --approve-active-scan on a staging or test environment.
+active_plan:
+  env:
+    contexts:
+      - name: mobile-assessment
+        urls: ${TARGET_URLS}
+        includePaths: ${INCLUDE_PATHS}
+        excludePaths:         # ZAP replays captured requests, so skip anything that may change or end something
+          - '(?i).*(logout|log-out|signout|sign-out).*'
+          - '(?i).*(delete|remove|destroy|deactivate|cancel|terminate|purge|reset).*'
+          - '(?i).*(payment|checkout|purchase|transfer|refund|invoice).*'
+          - '(?i).*(sms|otp|email|notify|invite).*'
+    parameters: {failOnError: true, failOnWarning: false, progressToStdout: true}
+  jobs:
+    - type: activeScan-policy
+      parameters: {name: mobile-safe}
+      policyDefinition:
+        defaultStrength: Low
+        defaultThreshold: Medium
+        rules:
+          - {id: 40026, name: DOM XSS (needs a browser), threshold: 'Off'}
+          - {id: 30001, name: Buffer overflow (may crash the server), threshold: 'Off'}
+          - {id: 30002, name: Format string error (may crash the server), threshold: 'Off'}
+          - {id: 40014, name: Persistent XSS (stores data), threshold: 'Off'}
+    - type: activeScan
+      parameters: {context: mobile-assessment, policy: mobile-safe, maxRuleDurationInMins: 2, maxScanDurationInMins: 20, threadPerHost: 2, delayInMs: 100}
+    - type: passiveScan-wait
+      parameters: {maxDuration: 5}
+    - type: report
+      parameters: {template: traditional-html, reportDir: '${REPORT_DIR}', reportFile: zap-active-report.html, reportTitle: Approved active scan - ZAP report, displayReport: false}
+
+# ZAP alert -> check. `ids` are ZAP rule ids; the first match wins, otherwise NET-MISCONFIG.
+alert_checks:
+  - {check: NET-COOKIES, ids: [10010, 10011, 10029, 10054, 90033], match: 'cookie'}
+  - {check: NET-HEADERS, ids: [10015, 10020, 10021, 10035, 10038, 10055, 10063, 90004], match: 'header.*(not set|missing)|content security policy|strict-transport|clickjack'}
+  - {check: NET-DISCLOSURE, ids: [10009, 10036, 10037, 10061, 90022], match: 'leaks|banner|x-powered-by|server.*version|error disclosure'}
+  - {check: NET-SENSITIVE, ids: [2, 10023, 10024, 10025, 10027, 10062, 10096, 10097, 10110], match: 'disclosure|sensitive|pii'}
+  - {check: NET-AUTH, ids: [3, 10105, 10057, 10111, 10112, 10202], match: 'authentication|session|csrf'}
+  - {check: NET-TLS, ids: [10040, 10041, 10042, 10047], match: 'https|tls|ssl|mixed content'}

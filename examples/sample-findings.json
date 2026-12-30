@@ -1,0 +1,1801 @@
+{
+  "schema": 1,
+  "generated": "2026-12-30T18:56:04+03:00",
+  "report_version": "1.0 (sample)",
+  "sample_data": true,
+  "assessment": {
+    "schema": 1,
+    "created": "2026-12-30T18:56:03+03:00",
+    "apk": {
+      "file_name": "sample-app.apk",
+      "size_bytes": 1746,
+      "sha256": "e240ed54a33f0beeedc070fbfa2f691c8a4164ffaf8c3badbda853a7f78249e4",
+      "md5": "e4dd02cbf5ca8afab2b237b24010c6e9",
+      "package_name": "com.example.sampleshop",
+      "app_name": "Sample Shop",
+      "version_name": "1.2.0",
+      "version_code": "7",
+      "min_sdk": 23,
+      "target_sdk": 34,
+      "launcher_activity": "com.example.sampleshop.MainActivity",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.INTERNET"
+      ],
+      "components": [
+        {
+          "type": "activity",
+          "name": "com.example.sampleshop.MainActivity",
+          "exported": true,
+          "exported_reason": "android:exported=true",
+          "enabled": true,
+          "permission": null,
+          "read_permission": null,
+          "write_permission": null,
+          "intent_filters": [
+            {
+              "actions": [
+                "android.intent.action.MAIN"
+              ],
+              "categories": [
+                "android.intent.category.LAUNCHER"
+              ],
+              "data": []
+            }
+          ]
+        },
+        {
+          "type": "activity",
+          "name": "com.example.sampleshop.DeepLinkActivity",
+          "exported": true,
+          "exported_reason": "android:exported=true",
+          "enabled": true,
+          "permission": null,
+          "read_permission": null,
+          "write_permission": null,
+          "intent_filters": [
+            {
+              "actions": [
+                "android.intent.action.VIEW"
+              ],
+              "categories": [
+                "android.intent.category.DEFAULT"
+              ],
+              "data": [
+                "sampleshop://open"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "service",
+          "name": "com.example.sampleshop.SyncService",
+          "exported": false,
+          "exported_reason": "android:exported=false",
+          "enabled": true,
+          "permission": null,
+          "read_permission": null,
+          "write_permission": null,
+          "intent_filters": []
+        },
+        {
+          "type": "broadcast receiver",
+          "name": "com.example.sampleshop.PushReceiver",
+          "exported": true,
+          "exported_reason": "android:exported=true",
+          "enabled": true,
+          "permission": "com.example.sampleshop.PUSH",
+          "read_permission": null,
+          "write_permission": null,
+          "intent_filters": []
+        },
+        {
+          "type": "content provider",
+          "name": "com.example.sampleshop.OrdersProvider",
+          "exported": true,
+          "exported_reason": "android:exported=true",
+          "enabled": true,
+          "permission": null,
+          "read_permission": null,
+          "write_permission": null,
+          "intent_filters": []
+        }
+      ],
+      "native_abis": [],
+      "libraries": {
+        "org.apache.logging.log4j:log4j-core": "2.14.1",
+        "androidx.core:core": "1.13.1"
+      },
+      "signature": {
+        "available": true,
+        "verified": false,
+        "schemes": {},
+        "subject": null,
+        "certificate_sha256": null,
+        "detail": "DOES NOT VERIFY\nERROR: Missing META-INF/MANIFEST.MF"
+      }
+    },
+    "device_serial": null,
+    "scope": {
+      "statement": "Example only: fictional application, mock tool output",
+      "target_urls": [
+        "https://api.sampleshop.example",
+        "http://img.sampleshop.example"
+      ],
+      "environment": "test"
+    },
+    "device": {
+      "model": "Sample Phone (mock)",
+      "manufacturer": "Example",
+      "android_version": "15",
+      "sdk": "35",
+      "security_patch": "2026-01-01",
+      "abi": "x86_64",
+      "build_type": "userdebug",
+      "hardware": "mock",
+      "serial": "mock-0001",
+      "is_emulator": true
+    }
+  },
+  "executive_summary": "This example shows the report format for a fictional application. The APK is a small test fixture; the MobSF, ADB, Frida and ZAP results are mock data. The debuggable build is the most important issue in the sample.",
+  "manual_tests": [
+    "Check that the server rejects a session token after logout."
+  ],
+  "counts": {
+    "Critical": 0,
+    "High": 4,
+    "Medium": 5,
+    "Low": 5,
+    "Informational": 3
+  },
+  "total": 17,
+  "false_positive_candidates": 1,
+  "by_verification": {
+    "Confirmed vulnerability": 5,
+    "Potential vulnerability": 9,
+    "Informational observation": 3,
+    "False-positive candidate": 1
+  },
+  "status_counts": {
+    "FAIL": 7,
+    "WARNING": 16,
+    "PASS": 4,
+    "BLOCKED": 0,
+    "NOT TESTED": 10
+  },
+  "findings": [
+    {
+      "key": "manifest:cleartext",
+      "title": "Cleartext network traffic is permitted",
+      "category": "Network",
+      "severity": "High",
+      "component": "com.example.sampleshop",
+      "description": "The configuration lets the application use unencrypted HTTP.",
+      "risk": "If the application makes HTTP requests, an attacker on the network can read or modify them. This proves that cleartext is allowed, not that it is used.",
+      "remediation": "Set android:usesCleartextTraffic=false and allow exceptions only per domain in a network security configuration.",
+      "verification": "Confirmed vulnerability",
+      "check_id": "STATIC-CLEARTEXT",
+      "layer": "mobile",
+      "references": [
+        "MASVS-NETWORK-1",
+        "CWE-319"
+      ],
+      "sources": [
+        {
+          "tool": "APK manifest analyzer",
+          "stage": "static",
+          "title": "Cleartext network traffic is permitted",
+          "severity": "Medium",
+          "evidence": "AndroidManifest.xml: usesCleartextTraffic=true, networkSecurityConfig=absent, targetSdk=34 (platform default: false)",
+          "original": {}
+        },
+        {
+          "tool": "MobSF",
+          "stage": "mobsf",
+          "title": "Clear text traffic is Enabled For App [android:usesCleartextTraffic=true]",
+          "severity": "High",
+          "evidence": "AndroidManifest.xml, MobSF rule clear_text_traffic: Clear text traffic is Enabled For App [android:usesCleartextTraffic=true]",
+          "original": {
+            "rule": "clear_text_traffic",
+            "title": "Clear text traffic is Enabled For App <br>[android:usesCleartextTraffic=true]",
+            "severity": "high",
+            "description": "The app intends to use cleartext network traffic.",
+            "name": "Cleartext",
+            "component": []
+          }
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-001"
+    },
+    {
+      "key": "manifest:debuggable",
+      "title": "Application is debuggable",
+      "category": "Configuration",
+      "severity": "High",
+      "component": "com.example.sampleshop",
+      "description": "The manifest marks this build as debuggable.",
+      "risk": "Anyone with ADB access can attach a debugger and read or change application memory and private data.",
+      "remediation": "Ship release builds with debuggable disabled. If this is a debug build, repeat the assessment on the release build.",
+      "verification": "Confirmed vulnerability",
+      "check_id": "STATIC-DEBUG",
+      "layer": "mobile",
+      "references": [
+        "MASVS-RESILIENCE-4",
+        "CWE-489"
+      ],
+      "sources": [
+        {
+          "tool": "APK manifest analyzer",
+          "stage": "static",
+          "title": "Application is debuggable",
+          "severity": "High",
+          "evidence": "AndroidManifest.xml: android:debuggable=true",
+          "original": {}
+        },
+        {
+          "tool": "MobSF",
+          "stage": "mobsf",
+          "title": "Debug Enabled For App [android:debuggable=true]",
+          "severity": "High",
+          "evidence": "AndroidManifest.xml, MobSF rule app_is_debuggable: Debug Enabled For App [android:debuggable=true]",
+          "original": {
+            "rule": "app_is_debuggable",
+            "title": "Debug Enabled For App <br>[android:debuggable=true]",
+            "severity": "high",
+            "description": "Debugging was enabled on the app.",
+            "name": "Debug Enabled",
+            "component": []
+          }
+        },
+        {
+          "tool": "ADB",
+          "stage": "adb",
+          "title": "Application is debuggable",
+          "severity": "High",
+          "evidence": "dumpsys package com.example.sampleshop: flags: DEBUGGABLE HAS_CODE; granted: 1 permissions",
+          "original": {}
+        },
+        {
+          "tool": "Frida",
+          "stage": "frida",
+          "title": "Application is debuggable",
+          "severity": "High",
+          "evidence": "ApplicationInfo.flags: {'debuggable': True, 'debugger_attached': False}",
+          "original": {}
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-002"
+    },
+    {
+      "key": "signing:invalid",
+      "title": "APK signature does not verify",
+      "category": "Code integrity",
+      "severity": "High",
+      "component": "sample-app.apk",
+      "description": "apksigner rejected the APK signature.",
+      "risk": "The file may be altered, incomplete or unsigned.",
+      "remediation": "Obtain a correctly signed build and repeat the assessment.",
+      "verification": "Confirmed vulnerability",
+      "check_id": "STATIC-SIGNATURE",
+      "layer": "mobile",
+      "references": [],
+      "sources": [
+        {
+          "tool": "apksigner",
+          "stage": "static",
+          "title": "APK signature does not verify",
+          "severity": "High",
+          "evidence": "DOES NOT VERIFY\nERROR: Missing META-INF/MANIFEST.MF",
+          "original": {}
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-003"
+    },
+    {
+      "key": "mobsf:code:android_aes_ecb",
+      "title": "The App uses ECB mode in Cryptographic encryption algorithm.",
+      "category": "Cryptography",
+      "severity": "High",
+      "component": "1 source file(s)",
+      "description": "The App uses ECB mode in Cryptographic encryption algorithm.",
+      "risk": "Reported by static analysis; exploitability has not been verified. The App uses ECB mode in Cryptographic encryption algorithm.",
+      "remediation": "Review the affected location against the referenced standard and correct the configuration or code if the finding applies.",
+      "verification": "Potential vulnerability",
+      "check_id": "STATIC-CRYPTO",
+      "layer": "mobile",
+      "references": [
+        "CWE-327: Use of a Broken or Risky Cryptographic Algorithm",
+        "M5: Insufficient Cryptography",
+        "MSTG-CRYPTO-2"
+      ],
+      "sources": [
+        {
+          "tool": "MobSF",
+          "stage": "mobsf",
+          "title": "The App uses ECB mode in Cryptographic encryption algorithm.",
+          "severity": "High",
+          "evidence": "Rule android_aes_ecb: com/example/sampleshop/crypto/Vault.java (lines 41,57)",
+          "original": {
+            "rule": "android_aes_ecb",
+            "metadata": {
+              "cwe": "CWE-327: Use of a Broken or Risky Cryptographic Algorithm",
+              "owasp-mobile": "M5: Insufficient Cryptography",
+              "masvs": "MSTG-CRYPTO-2",
+              "description": "The App uses ECB mode in Cryptographic encryption algorithm.",
+              "severity": "high"
+            }
+          }
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-004"
+    },
+    {
+      "key": "network:cleartext",
+      "title": "Unencrypted HTTP connections",
+      "category": "Network",
+      "severity": "Medium",
+      "component": "img.sampleshop.example",
+      "description": "1 request(s) were sent without encryption.",
+      "risk": "Traffic can be read or modified by anyone on the network path.",
+      "remediation": "Use HTTPS for every connection and block cleartext in the network security configuration.",
+      "verification": "Confirmed vulnerability",
+      "check_id": "NET-HTTPS",
+      "layer": "mobile",
+      "references": [
+        "MASVS-NETWORK-1",
+        "CWE-319"
+      ],
+      "sources": [
+        {
+          "tool": "OWASP ZAP",
+          "stage": "zap",
+          "title": "Unencrypted HTTP connections",
+          "severity": "Medium",
+          "evidence": "GET http://img.sampleshop.example/banner.png",
+          "original": {}
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-005"
+    },
+    {
+      "key": "exported:content provider",
+      "title": "Exported content providers without permission protection",
+      "category": "Platform interaction",
+      "severity": "Medium",
+      "component": "com.example.sampleshop.OrdersProvider",
+      "description": "1 content provider can be reached by any application on the device.",
+      "risk": "Another application may reach internal functions or data. The impact depends on how each component handles untrusted input, which needs manual review.",
+      "remediation": "Set android:exported=false where external access is not needed; otherwise require a signature-level permission and validate all input.",
+      "verification": "Potential vulnerability",
+      "check_id": "STATIC-EXPORTED",
+      "layer": "mobile",
+      "references": [
+        "MASVS-PLATFORM-1",
+        "CWE-926"
+      ],
+      "sources": [
+        {
+          "tool": "APK manifest analyzer",
+          "stage": "static",
+          "title": "Exported content providers without permission protection",
+          "severity": "Medium",
+          "evidence": "AndroidManifest.xml:\n- com.example.sampleshop.OrdersProvider [android:exported=true]",
+          "original": {}
+        },
+        {
+          "tool": "MobSF",
+          "stage": "mobsf",
+          "title": "Exported content providers without permission protection",
+          "severity": "Medium",
+          "evidence": "AndroidManifest.xml:\n- com.example.sampleshop.OrdersProvider [MobSF rule explicitly_exported]",
+          "original": {}
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-006"
+    },
+    {
+      "key": "mobsf:secrets",
+      "title": "Possible hardcoded secrets",
+      "category": "Sensitive data",
+      "severity": "Medium",
+      "component": "com.example.sampleshop",
+      "description": "MobSF matched 1 string(s) that look like secrets. Many matches of this rule are harmless resource names, so each value must be reviewed in the raw report.",
+      "risk": "A real secret inside an APK can be extracted by anyone.",
+      "remediation": "Revoke confirmed secrets, move them to the backend and restrict public API keys to the application.",
+      "verification": "Potential vulnerability",
+      "check_id": "STATIC-SECRETS",
+      "layer": "mobile",
+      "references": [
+        "MASVS-STORAGE-1",
+        "CWE-798"
+      ],
+      "sources": [
+        {
+          "tool": "MobSF",
+          "stage": "mobsf",
+          "title": "Possible hardcoded secrets",
+          "severity": "Medium",
+          "evidence": "payment_api_key: [REDACTED len=27 sha256=dd1c8c38]",
+          "original": {}
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-007"
+    },
+    {
+      "key": "runtime:plain-preferences",
+      "title": "Sensitive-looking values written to SharedPreferences",
+      "category": "Data storage",
+      "severity": "Medium",
+      "component": "com.example.sampleshop",
+      "description": "The application stores values under names that suggest credentials or tokens. Whether the values are encrypted was not determined.",
+      "risk": "Preferences are plain XML files, readable on a rooted device or through a backup.",
+      "remediation": "Keep tokens in storage encrypted with an Android Keystore key.",
+      "verification": "Potential vulnerability",
+      "check_id": "RT-STORAGE",
+      "layer": "mobile",
+      "references": [
+        "MASVS-STORAGE-1",
+        "CWE-312"
+      ],
+      "sources": [
+        {
+          "tool": "Frida",
+          "stage": "frida",
+          "title": "Sensitive-looking values written to SharedPreferences",
+          "severity": "Medium",
+          "evidence": "Preference keys (values not recorded): session_token",
+          "original": {}
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-008"
+    },
+    {
+      "key": "runtime:weak-crypto",
+      "title": "Weak cryptographic algorithms used at runtime",
+      "category": "Cryptography",
+      "severity": "Medium",
+      "component": "com.example.sampleshop",
+      "description": "The process requested weak algorithms. Libraries often use them for non-security purposes such as cache keys, so the call site must be reviewed.",
+      "risk": "Data protected with a weak algorithm can be recovered or forged.",
+      "remediation": "Use AES-GCM and SHA-256 or stronger for security purposes.",
+      "verification": "Potential vulnerability",
+      "check_id": "RT-CRYPTO",
+      "layer": "mobile",
+      "references": [
+        "MASVS-CRYPTO-1",
+        "CWE-327"
+      ],
+      "sources": [
+        {
+          "tool": "Frida",
+          "stage": "frida",
+          "title": "Weak cryptographic algorithms used at runtime",
+          "severity": "Medium",
+          "evidence": "AES/ECB/PKCS5Padding (ECB mode (also the default of plain \"AES\") reveals patterns)",
+          "original": {}
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-009"
+    },
+    {
+      "key": "manifest:min-sdk",
+      "title": "Unsupported Android versions are allowed",
+      "category": "Platform interaction",
+      "severity": "Low",
+      "component": "com.example.sampleshop",
+      "description": "minSdkVersion permits installation on Android releases that no longer receive security fixes.",
+      "risk": "Before Android 7.0 applications trust user-installed CAs by default, and platform vulnerabilities stay unpatched.",
+      "remediation": "Raise minSdkVersion to the oldest version the business really needs.",
+      "verification": "Confirmed vulnerability",
+      "check_id": "STATIC-SDK",
+      "layer": "mobile",
+      "references": [
+        "MASVS-CODE-1"
+      ],
+      "sources": [
+        {
+          "tool": "APK manifest analyzer",
+          "stage": "static",
+          "title": "Unsupported Android versions are allowed",
+          "severity": "Low",
+          "evidence": "AndroidManifest.xml: minSdk=23, targetSdk=34",
+          "original": {}
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-010"
+    },
+    {
+      "key": "exported:activity",
+      "title": "Exported activities without permission protection",
+      "category": "Platform interaction",
+      "severity": "Low",
+      "component": "com.example.sampleshop.DeepLinkActivity",
+      "description": "1 activity can be reached by any application on the device.",
+      "risk": "Another application may reach internal functions or data. The impact depends on how each component handles untrusted input, which needs manual review.",
+      "remediation": "Set android:exported=false where external access is not needed; otherwise require a signature-level permission and validate all input.",
+      "verification": "Potential vulnerability",
+      "check_id": "STATIC-EXPORTED",
+      "layer": "mobile",
+      "references": [
+        "MASVS-PLATFORM-1",
+        "CWE-926"
+      ],
+      "sources": [
+        {
+          "tool": "APK manifest analyzer",
+          "stage": "static",
+          "title": "Exported activities without permission protection",
+          "severity": "Low",
+          "evidence": "AndroidManifest.xml:\n- com.example.sampleshop.DeepLinkActivity [android:exported=true, actions: android.intent.action.VIEW]",
+          "original": {}
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-011"
+    },
+    {
+      "key": "manifest:allowbackup",
+      "title": "Application data backup is allowed",
+      "category": "Data storage",
+      "severity": "Low",
+      "component": "com.example.sampleshop",
+      "description": "The application does not opt out of Android backup.",
+      "risk": "Private data may be copied off the device through backup or device transfer. On Android 12+ with targetSdk 31+, adb backup excludes data of non-debuggable applications.",
+      "remediation": "Set android:allowBackup=false, or exclude sensitive files with dataExtractionRules and fullBackupContent.",
+      "verification": "Potential vulnerability",
+      "check_id": "STATIC-BACKUP",
+      "layer": "mobile",
+      "references": [
+        "MASVS-STORAGE-2",
+        "CWE-530"
+      ],
+      "sources": [
+        {
+          "tool": "APK manifest analyzer",
+          "stage": "static",
+          "title": "Application data backup is allowed",
+          "severity": "Low",
+          "evidence": "AndroidManifest.xml: android:allowBackup=absent (defaults to true)",
+          "original": {}
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-012"
+    },
+    {
+      "key": "zap:10010:Cookie No HttpOnly Flag:api.sampleshop.example",
+      "title": "Cookie No HttpOnly Flag",
+      "category": "Backend",
+      "severity": "Low",
+      "component": "api.sampleshop.example",
+      "description": "Cookie No HttpOnly Flag.",
+      "risk": "Reported by an automated rule and not yet verified manually. ",
+      "remediation": "Configure the server as described in the rule.",
+      "verification": "Potential vulnerability",
+      "check_id": "NET-COOKIES",
+      "layer": "backend",
+      "references": [
+        "https://www.zaproxy.org/docs/alerts/10010/"
+      ],
+      "sources": [
+        {
+          "tool": "OWASP ZAP",
+          "stage": "zap",
+          "title": "Cookie No HttpOnly Flag",
+          "severity": "Low",
+          "evidence": "ZAP rule 10010, confidence Medium, 1 instance(s): GET https://api.sampleshop.example/v1/orders | parameter: sid",
+          "original": {
+            "pluginId": "10010",
+            "risk": "Low",
+            "confidence": "Medium",
+            "instances": 1
+          }
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-013"
+    },
+    {
+      "key": "zap:10036:Server Leaks Version Information:api.sampleshop.example",
+      "title": "Server Leaks Version Information",
+      "category": "Backend",
+      "severity": "Low",
+      "component": "api.sampleshop.example",
+      "description": "Server Leaks Version Information.",
+      "risk": "Reported by an automated rule and not yet verified manually. ",
+      "remediation": "Configure the server as described in the rule.",
+      "verification": "Potential vulnerability",
+      "check_id": "NET-DISCLOSURE",
+      "layer": "backend",
+      "references": [
+        "https://www.zaproxy.org/docs/alerts/10036/"
+      ],
+      "sources": [
+        {
+          "tool": "OWASP ZAP",
+          "stage": "zap",
+          "title": "Server Leaks Version Information",
+          "severity": "Low",
+          "evidence": "ZAP rule 10036, confidence Medium, 1 instance(s): GET https://api.sampleshop.example/v1/orders | matched: nginx/1.18.0",
+          "original": {
+            "pluginId": "10036",
+            "risk": "Low",
+            "confidence": "Medium",
+            "instances": 1
+          }
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-014"
+    },
+    {
+      "key": "manifest:dangerous-permissions",
+      "title": "Dangerous permissions requested",
+      "category": "Privacy",
+      "severity": "Informational",
+      "component": "com.example.sampleshop",
+      "description": "The application requests permissions that protect personal data or device capabilities.",
+      "risk": "Unneeded permissions increase the impact of a compromise and are a privacy concern.",
+      "remediation": "Confirm each permission is needed by a feature and remove the others.",
+      "verification": "Informational observation",
+      "check_id": "STATIC-PERMISSIONS",
+      "layer": "mobile",
+      "references": [
+        "MASVS-PRIVACY-1"
+      ],
+      "sources": [
+        {
+          "tool": "APK manifest analyzer",
+          "stage": "static",
+          "title": "Dangerous permissions requested",
+          "severity": "Informational",
+          "evidence": "android.permission.CAMERA (camera)",
+          "original": {}
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-015"
+    },
+    {
+      "key": "mobsf:code:android_logging",
+      "title": "The App logs information. Sensitive information should never be logged.",
+      "category": "Sensitive data",
+      "severity": "Informational",
+      "component": "1 source file(s)",
+      "description": "The App logs information. Sensitive information should never be logged.",
+      "risk": "Reported by static analysis; exploitability has not been verified. The App logs information. Sensitive information should never be logged.",
+      "remediation": "Review the affected location against the referenced standard and correct the configuration or code if the finding applies.",
+      "verification": "Informational observation",
+      "check_id": "STATIC-LOGGING",
+      "layer": "mobile",
+      "references": [
+        "CWE-532"
+      ],
+      "sources": [
+        {
+          "tool": "MobSF",
+          "stage": "mobsf",
+          "title": "The App logs information. Sensitive information should never be logged.",
+          "severity": "Informational",
+          "evidence": "Rule android_logging: com/example/sampleshop/net/Api.java (lines 88)",
+          "original": {
+            "rule": "android_logging",
+            "metadata": {
+              "cwe": "CWE-532",
+              "description": "The App logs information. Sensitive information should never be logged.",
+              "severity": "info"
+            }
+          }
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-016"
+    },
+    {
+      "key": "runtime:pinning",
+      "title": "Certificate pinning is configured",
+      "category": "Network",
+      "severity": "Informational",
+      "component": "com.example.sampleshop",
+      "description": "OkHttp certificate pins were registered.",
+      "risk": "None; this is a protective control. It also prevents ZAP from inspecting this traffic.",
+      "remediation": "Keep a pin rotation plan.",
+      "verification": "Informational observation",
+      "check_id": "RT-TLS",
+      "layer": "mobile",
+      "references": [],
+      "sources": [
+        {
+          "tool": "Frida",
+          "stage": "frida",
+          "title": "Certificate pinning is configured",
+          "severity": "Informational",
+          "evidence": "Pinned hosts: pay.sampleshop.example",
+          "original": {}
+        }
+      ],
+      "cvss": null,
+      "triage": null,
+      "id": "MST-017"
+    },
+    {
+      "key": "zap:10038:Content Security Policy (CSP) Header Not Set:api.sampleshop.example",
+      "title": "Content Security Policy (CSP) Header Not Set",
+      "category": "Backend",
+      "severity": "Informational",
+      "component": "api.sampleshop.example",
+      "description": "Content Security Policy (CSP) Header Not Set.",
+      "risk": "Reported by an automated rule and not yet verified manually. ",
+      "remediation": "Configure the server as described in the rule.",
+      "verification": "False-positive candidate",
+      "check_id": "NET-HEADERS",
+      "layer": "backend",
+      "references": [
+        "https://www.zaproxy.org/docs/alerts/10038/"
+      ],
+      "sources": [
+        {
+          "tool": "OWASP ZAP",
+          "stage": "zap",
+          "title": "Content Security Policy (CSP) Header Not Set",
+          "severity": "Medium",
+          "evidence": "ZAP rule 10038, confidence Medium, 1 instance(s): GET https://api.sampleshop.example/v1/orders",
+          "original": {
+            "pluginId": "10038",
+            "risk": "Medium",
+            "confidence": "Medium",
+            "instances": 1
+          }
+        }
+      ],
+      "cvss": null,
+      "triage": {
+        "rationale": "The endpoint returns JSON to a native client, so a browser policy has no effect.",
+        "before": {
+          "severity": "Medium",
+          "verification": "Potential vulnerability"
+        }
+      },
+      "id": "MST-018"
+    }
+  ],
+  "checks": [
+    {
+      "id": "STATIC-DEBUG",
+      "title": "Debuggable build",
+      "category": "Configuration",
+      "status": "FAIL",
+      "reason": "The application is debuggable",
+      "evidence": "android:debuggable=true",
+      "tool": "APK manifest analyzer",
+      "results": [
+        {
+          "id": "STATIC-DEBUG",
+          "status": "FAIL",
+          "reason": "The application is debuggable",
+          "evidence": "android:debuggable=true",
+          "tool": "APK manifest analyzer",
+          "stage": "static"
+        },
+        {
+          "id": "STATIC-DEBUG",
+          "status": "FAIL",
+          "reason": "MobSF reports high-severity results; verify them",
+          "evidence": "1 high",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-BACKUP",
+      "title": "Backup configuration",
+      "category": "Data storage",
+      "status": "WARNING",
+      "reason": "Application data may be included in backups",
+      "evidence": "android:allowBackup=absent (defaults to true)",
+      "tool": "APK manifest analyzer",
+      "results": [
+        {
+          "id": "STATIC-BACKUP",
+          "status": "WARNING",
+          "reason": "Application data may be included in backups",
+          "evidence": "android:allowBackup=absent (defaults to true)",
+          "tool": "APK manifest analyzer",
+          "stage": "static"
+        },
+        {
+          "id": "STATIC-BACKUP",
+          "status": "NOT TESTED",
+          "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+          "evidence": "",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-CLEARTEXT",
+      "title": "Cleartext traffic configuration",
+      "category": "Network",
+      "status": "FAIL",
+      "reason": "Cleartext HTTP is permitted",
+      "evidence": "usesCleartextTraffic=true, networkSecurityConfig=absent, targetSdk=34 (platform default: false)",
+      "tool": "APK manifest analyzer",
+      "results": [
+        {
+          "id": "STATIC-CLEARTEXT",
+          "status": "FAIL",
+          "reason": "Cleartext HTTP is permitted",
+          "evidence": "usesCleartextTraffic=true, networkSecurityConfig=absent, targetSdk=34 (platform default: false)",
+          "tool": "APK manifest analyzer",
+          "stage": "static"
+        },
+        {
+          "id": "STATIC-CLEARTEXT",
+          "status": "FAIL",
+          "reason": "MobSF reports high-severity results; verify them",
+          "evidence": "1 high",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-EXPORTED",
+      "title": "Exported components and intent filters",
+      "category": "Platform interaction",
+      "status": "WARNING",
+      "reason": "Unprotected exported components need manual review",
+      "evidence": "4 exported including the launcher; 2 others are enabled and unprotected",
+      "tool": "APK manifest analyzer",
+      "results": [
+        {
+          "id": "STATIC-EXPORTED",
+          "status": "WARNING",
+          "reason": "Unprotected exported components need manual review",
+          "evidence": "4 exported including the launcher; 2 others are enabled and unprotected",
+          "tool": "APK manifest analyzer",
+          "stage": "static"
+        },
+        {
+          "id": "STATIC-EXPORTED",
+          "status": "WARNING",
+          "reason": "MobSF reports results that need review",
+          "evidence": "1 warning",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-PERMISSIONS",
+      "title": "Application permissions",
+      "category": "Privacy",
+      "status": "WARNING",
+      "reason": "Dangerous permissions need a business justification",
+      "evidence": "CAMERA",
+      "tool": "APK manifest analyzer",
+      "results": [
+        {
+          "id": "STATIC-PERMISSIONS",
+          "status": "WARNING",
+          "reason": "Dangerous permissions need a business justification",
+          "evidence": "CAMERA",
+          "tool": "APK manifest analyzer",
+          "stage": "static"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-SDK",
+      "title": "Android SDK compatibility",
+      "category": "Platform interaction",
+      "status": "WARNING",
+      "reason": "Installs on Android versions without security updates",
+      "evidence": "minSdk=23, targetSdk=34",
+      "tool": "APK manifest analyzer",
+      "results": [
+        {
+          "id": "STATIC-SDK",
+          "status": "WARNING",
+          "reason": "Installs on Android versions without security updates",
+          "evidence": "minSdk=23, targetSdk=34",
+          "tool": "APK manifest analyzer",
+          "stage": "static"
+        },
+        {
+          "id": "STATIC-SDK",
+          "status": "NOT TESTED",
+          "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+          "evidence": "",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-SIGNATURE",
+      "title": "APK signature and certificate",
+      "category": "Code integrity",
+      "status": "FAIL",
+      "reason": "Signature verification failed",
+      "evidence": "DOES NOT VERIFY\nERROR: Missing META-INF/MANIFEST.MF",
+      "tool": "APK manifest analyzer",
+      "results": [
+        {
+          "id": "STATIC-SIGNATURE",
+          "status": "FAIL",
+          "reason": "Signature verification failed",
+          "evidence": "DOES NOT VERIFY\nERROR: Missing META-INF/MANIFEST.MF",
+          "tool": "APK manifest analyzer",
+          "stage": "static"
+        },
+        {
+          "id": "STATIC-SIGNATURE",
+          "status": "PASS",
+          "reason": "MobSF positively identified a secure configuration",
+          "evidence": "1 secure",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-NETSEC",
+      "title": "Network security configuration and certificate validation",
+      "category": "Network",
+      "status": "PASS",
+      "reason": "MobSF positively identified a secure configuration",
+      "evidence": "1 secure",
+      "tool": "MobSF",
+      "results": [
+        {
+          "id": "STATIC-NETSEC",
+          "status": "PASS",
+          "reason": "MobSF positively identified a secure configuration",
+          "evidence": "1 secure",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-SECRETS",
+      "title": "Hardcoded secrets and credentials",
+      "category": "Sensitive data",
+      "status": "WARNING",
+      "reason": "MobSF reports results that need review",
+      "evidence": "1 warning",
+      "tool": "MobSF",
+      "results": [
+        {
+          "id": "STATIC-SECRETS",
+          "status": "WARNING",
+          "reason": "MobSF reports results that need review",
+          "evidence": "1 warning",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-CRYPTO",
+      "title": "Cryptographic practices",
+      "category": "Cryptography",
+      "status": "FAIL",
+      "reason": "MobSF reports high-severity results; verify them",
+      "evidence": "1 high",
+      "tool": "MobSF",
+      "results": [
+        {
+          "id": "STATIC-CRYPTO",
+          "status": "FAIL",
+          "reason": "MobSF reports high-severity results; verify them",
+          "evidence": "1 high",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-STORAGE",
+      "title": "Insecure data storage indicators",
+      "category": "Data storage",
+      "status": "NOT TESTED",
+      "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+      "evidence": "",
+      "tool": "MobSF",
+      "results": [
+        {
+          "id": "STATIC-STORAGE",
+          "status": "NOT TESTED",
+          "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+          "evidence": "",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-WEBVIEW",
+      "title": "WebView configuration",
+      "category": "Platform interaction",
+      "status": "NOT TESTED",
+      "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+      "evidence": "",
+      "tool": "MobSF",
+      "results": [
+        {
+          "id": "STATIC-WEBVIEW",
+          "status": "NOT TESTED",
+          "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+          "evidence": "",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-LOGGING",
+      "title": "Logging and debugging in code",
+      "category": "Sensitive data",
+      "status": "WARNING",
+      "reason": "Only informational results",
+      "evidence": "1 info",
+      "tool": "MobSF",
+      "results": [
+        {
+          "id": "STATIC-LOGGING",
+          "status": "WARNING",
+          "reason": "Only informational results",
+          "evidence": "1 info",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-CODE",
+      "title": "Other insecure code patterns",
+      "category": "Code quality",
+      "status": "NOT TESTED",
+      "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+      "evidence": "",
+      "tool": "MobSF",
+      "results": [
+        {
+          "id": "STATIC-CODE",
+          "status": "NOT TESTED",
+          "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+          "evidence": "",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-BINARY",
+      "title": "Native library hardening",
+      "category": "Code quality",
+      "status": "NOT TESTED",
+      "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+      "evidence": "",
+      "tool": "MobSF",
+      "results": [
+        {
+          "id": "STATIC-BINARY",
+          "status": "NOT TESTED",
+          "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+          "evidence": "",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "STATIC-RESILIENCE",
+      "title": "Root detection indicators",
+      "category": "Resilience",
+      "status": "NOT TESTED",
+      "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+      "evidence": "",
+      "tool": "MobSF",
+      "results": [
+        {
+          "id": "STATIC-RESILIENCE",
+          "status": "NOT TESTED",
+          "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+          "evidence": "",
+          "tool": "MobSF",
+          "stage": "mobsf"
+        }
+      ]
+    },
+    {
+      "id": "DEP-VULN",
+      "title": "Known vulnerable dependencies",
+      "category": "Dependencies",
+      "status": "NOT TESTED",
+      "evidence": "",
+      "tool": "",
+      "results": [],
+      "reason": "Stage not executed: Dependency lookup"
+    },
+    {
+      "id": "ADB-DEVICE",
+      "title": "Device identification and connectivity",
+      "category": "Environment",
+      "status": "PASS",
+      "reason": "The device is connected and authorized",
+      "evidence": "Example Sample Phone (mock), Android 15 (API 35), patch 2026-01-01, userdebug build",
+      "tool": "ADB",
+      "results": [
+        {
+          "id": "ADB-DEVICE",
+          "status": "PASS",
+          "reason": "The device is connected and authorized",
+          "evidence": "Example Sample Phone (mock), Android 15 (API 35), patch 2026-01-01, userdebug build",
+          "tool": "ADB",
+          "stage": "adb"
+        }
+      ]
+    },
+    {
+      "id": "ADB-INSTALLED",
+      "title": "Installed build matches the assessed APK",
+      "category": "Environment",
+      "status": "PASS",
+      "reason": "The installed base APK is identical to the assessed file",
+      "evidence": "SHA-256 e240ed54a33f0beeedc070fbfa2f691c8a4164ffaf8c3badbda853a7f78249e4",
+      "tool": "ADB",
+      "results": [
+        {
+          "id": "ADB-INSTALLED",
+          "status": "PASS",
+          "reason": "The installed base APK is identical to the assessed file",
+          "evidence": "SHA-256 e240ed54a33f0beeedc070fbfa2f691c8a4164ffaf8c3badbda853a7f78249e4",
+          "tool": "ADB",
+          "stage": "adb"
+        }
+      ]
+    },
+    {
+      "id": "ADB-FLAGS",
+      "title": "Installed application flags and granted permissions",
+      "category": "Configuration",
+      "status": "FAIL",
+      "reason": "The installed application is debuggable",
+      "evidence": "flags: DEBUGGABLE HAS_CODE; granted: 1 permissions",
+      "tool": "ADB",
+      "results": [
+        {
+          "id": "ADB-FLAGS",
+          "status": "FAIL",
+          "reason": "The installed application is debuggable",
+          "evidence": "flags: DEBUGGABLE HAS_CODE; granted: 1 permissions",
+          "tool": "ADB",
+          "stage": "adb"
+        }
+      ]
+    },
+    {
+      "id": "ADB-LAUNCH",
+      "title": "Application launch behaviour",
+      "category": "Runtime",
+      "status": "PASS",
+      "reason": "The application starts and keeps running",
+      "evidence": "started=True, TotalTime=812 ms, running after 10 s=True, crash=False",
+      "tool": "ADB",
+      "results": [
+        {
+          "id": "ADB-LAUNCH",
+          "status": "PASS",
+          "reason": "The application starts and keeps running",
+          "evidence": "started=True, TotalTime=812 ms, running after 10 s=True, crash=False",
+          "tool": "ADB",
+          "stage": "adb"
+        }
+      ]
+    },
+    {
+      "id": "ADB-LOGS",
+      "title": "Sensitive data in application logs",
+      "category": "Sensitive data",
+      "status": "NOT TESTED",
+      "reason": "Only startup was observed (140 log lines, no pattern matched); login and other sensitive flows still need to be exercised",
+      "evidence": "",
+      "tool": "ADB",
+      "results": [
+        {
+          "id": "ADB-LOGS",
+          "status": "NOT TESTED",
+          "reason": "Only startup was observed (140 log lines, no pattern matched); login and other sensitive flows still need to be exercised",
+          "evidence": "",
+          "tool": "ADB",
+          "stage": "adb"
+        },
+        {
+          "id": "ADB-LOGS",
+          "status": "NOT TESTED",
+          "reason": "No log message matched a sensitive-data pattern; the related feature may not have been used",
+          "evidence": "",
+          "tool": "Frida",
+          "stage": "frida"
+        }
+      ]
+    },
+    {
+      "id": "RT-STORAGE",
+      "title": "Runtime local storage",
+      "category": "Data storage",
+      "status": "WARNING",
+      "reason": "Storage writes need review",
+      "evidence": "1 keys, 0 shared files",
+      "tool": "Frida",
+      "results": [
+        {
+          "id": "RT-STORAGE",
+          "status": "WARNING",
+          "reason": "Storage writes need review",
+          "evidence": "1 keys, 0 shared files",
+          "tool": "Frida",
+          "stage": "frida"
+        }
+      ]
+    },
+    {
+      "id": "RT-CRYPTO",
+      "title": "Runtime cryptography use",
+      "category": "Cryptography",
+      "status": "WARNING",
+      "reason": "Weak algorithms were requested",
+      "evidence": "AES/ECB/PKCS5Padding (ECB mode (also the default of plain \"AES\") reveals patterns)",
+      "tool": "Frida",
+      "results": [
+        {
+          "id": "RT-CRYPTO",
+          "status": "WARNING",
+          "reason": "Weak algorithms were requested",
+          "evidence": "AES/ECB/PKCS5Padding (ECB mode (also the default of plain \"AES\") reveals patterns)",
+          "tool": "Frida",
+          "stage": "frida"
+        }
+      ]
+    },
+    {
+      "id": "RT-TLS",
+      "title": "Runtime certificate validation behaviour",
+      "category": "Network",
+      "status": "WARNING",
+      "reason": "Platform validation is used; rejection of invalid certificates was not tested",
+      "evidence": "pinned hosts: pay.sampleshop.example",
+      "tool": "Frida",
+      "results": [
+        {
+          "id": "RT-TLS",
+          "status": "WARNING",
+          "reason": "Platform validation is used; rejection of invalid certificates was not tested",
+          "evidence": "pinned hosts: pay.sampleshop.example",
+          "tool": "Frida",
+          "stage": "frida"
+        }
+      ]
+    },
+    {
+      "id": "RT-NETWORK",
+      "title": "Runtime network security behaviour",
+      "category": "Network",
+      "status": "WARNING",
+      "reason": "Cleartext traffic is permitted, but none was observed",
+      "evidence": "NetworkSecurityPolicy.isCleartextTrafficPermitted()=true",
+      "tool": "Frida",
+      "results": [
+        {
+          "id": "RT-NETWORK",
+          "status": "WARNING",
+          "reason": "Cleartext traffic is permitted, but none was observed",
+          "evidence": "NetworkSecurityPolicy.isCleartextTrafficPermitted()=true",
+          "tool": "Frida",
+          "stage": "frida"
+        }
+      ]
+    },
+    {
+      "id": "RT-WEBVIEW",
+      "title": "Runtime WebView configuration",
+      "category": "Platform interaction",
+      "status": "NOT TESTED",
+      "reason": "No WebView was used; the related feature may not have been used",
+      "evidence": "",
+      "tool": "Frida",
+      "results": [
+        {
+          "id": "RT-WEBVIEW",
+          "status": "NOT TESTED",
+          "reason": "No WebView was used; the related feature may not have been used",
+          "evidence": "",
+          "tool": "Frida",
+          "stage": "frida"
+        }
+      ]
+    },
+    {
+      "id": "RT-DEBUG",
+      "title": "Runtime debugging exposure",
+      "category": "Configuration",
+      "status": "FAIL",
+      "reason": "The running process is debuggable",
+      "evidence": "{'debuggable': True, 'debugger_attached': False}",
+      "tool": "Frida",
+      "results": [
+        {
+          "id": "RT-DEBUG",
+          "status": "FAIL",
+          "reason": "The running process is debuggable",
+          "evidence": "{'debuggable': True, 'debugger_attached': False}",
+          "tool": "Frida",
+          "stage": "frida"
+        }
+      ]
+    },
+    {
+      "id": "NET-HTTPS",
+      "title": "HTTPS usage by observed traffic",
+      "category": "Network",
+      "status": "FAIL",
+      "reason": "Unencrypted HTTP requests were observed",
+      "evidence": "1 HTTPS and 1 HTTP requests; HTTP hosts: img.sampleshop.example",
+      "tool": "OWASP ZAP",
+      "results": [
+        {
+          "id": "NET-HTTPS",
+          "status": "FAIL",
+          "reason": "Unencrypted HTTP requests were observed",
+          "evidence": "1 HTTPS and 1 HTTP requests; HTTP hosts: img.sampleshop.example",
+          "tool": "OWASP ZAP",
+          "stage": "zap"
+        }
+      ]
+    },
+    {
+      "id": "NET-TLS",
+      "title": "TLS configuration indicators",
+      "category": "Network",
+      "status": "NOT TESTED",
+      "reason": "A proxy terminates TLS, so protocol versions and ciphers of the server were not measured; use a TLS scanner on the staging host",
+      "evidence": "",
+      "tool": "OWASP ZAP",
+      "results": [
+        {
+          "id": "NET-TLS",
+          "status": "NOT TESTED",
+          "reason": "A proxy terminates TLS, so protocol versions and ciphers of the server were not measured; use a TLS scanner on the staging host",
+          "evidence": "",
+          "tool": "OWASP ZAP",
+          "stage": "zap"
+        }
+      ]
+    },
+    {
+      "id": "NET-HEADERS",
+      "title": "Security headers",
+      "category": "Backend configuration",
+      "status": "WARNING",
+      "reason": "1 alert(s) need review (1 of medium or high risk)",
+      "evidence": "Content Security Policy (CSP) Header Not Set",
+      "tool": "OWASP ZAP",
+      "results": [
+        {
+          "id": "NET-HEADERS",
+          "status": "WARNING",
+          "reason": "1 alert(s) need review (1 of medium or high risk)",
+          "evidence": "Content Security Policy (CSP) Header Not Set",
+          "tool": "OWASP ZAP",
+          "stage": "zap"
+        }
+      ]
+    },
+    {
+      "id": "NET-COOKIES",
+      "title": "Cookie security attributes",
+      "category": "Session management",
+      "status": "WARNING",
+      "reason": "1 alert(s) need review (0 of medium or high risk)",
+      "evidence": "Cookie No HttpOnly Flag",
+      "tool": "OWASP ZAP",
+      "results": [
+        {
+          "id": "NET-COOKIES",
+          "status": "WARNING",
+          "reason": "1 alert(s) need review (0 of medium or high risk)",
+          "evidence": "Cookie No HttpOnly Flag",
+          "tool": "OWASP ZAP",
+          "stage": "zap"
+        }
+      ]
+    },
+    {
+      "id": "NET-SENSITIVE",
+      "title": "Sensitive data in requests and responses",
+      "category": "Sensitive data",
+      "status": "WARNING",
+      "reason": "The passive rules raised no alert on the observed traffic, which is not proof of security",
+      "evidence": "2 applicable message(s)",
+      "tool": "OWASP ZAP",
+      "results": [
+        {
+          "id": "NET-SENSITIVE",
+          "status": "WARNING",
+          "reason": "The passive rules raised no alert on the observed traffic, which is not proof of security",
+          "evidence": "2 applicable message(s)",
+          "tool": "OWASP ZAP",
+          "stage": "zap"
+        }
+      ]
+    },
+    {
+      "id": "NET-AUTH",
+      "title": "Authentication and session management indicators",
+      "category": "Session management",
+      "status": "WARNING",
+      "reason": "The passive rules raised no alert on the observed traffic, which is not proof of security",
+      "evidence": "1 applicable message(s)",
+      "tool": "OWASP ZAP",
+      "results": [
+        {
+          "id": "NET-AUTH",
+          "status": "WARNING",
+          "reason": "The passive rules raised no alert on the observed traffic, which is not proof of security",
+          "evidence": "1 applicable message(s)",
+          "tool": "OWASP ZAP",
+          "stage": "zap"
+        }
+      ]
+    },
+    {
+      "id": "NET-DISCLOSURE",
+      "title": "Server information disclosure",
+      "category": "Backend configuration",
+      "status": "WARNING",
+      "reason": "1 alert(s) need review (0 of medium or high risk)",
+      "evidence": "Server Leaks Version Information",
+      "tool": "OWASP ZAP",
+      "results": [
+        {
+          "id": "NET-DISCLOSURE",
+          "status": "WARNING",
+          "reason": "1 alert(s) need review (0 of medium or high risk)",
+          "evidence": "Server Leaks Version Information",
+          "tool": "OWASP ZAP",
+          "stage": "zap"
+        }
+      ]
+    },
+    {
+      "id": "NET-MISCONFIG",
+      "title": "Other backend misconfigurations",
+      "category": "Backend configuration",
+      "status": "WARNING",
+      "reason": "The passive rules raised no alert on the observed traffic, which is not proof of security",
+      "evidence": "2 applicable message(s)",
+      "tool": "OWASP ZAP",
+      "results": [
+        {
+          "id": "NET-MISCONFIG",
+          "status": "WARNING",
+          "reason": "The passive rules raised no alert on the observed traffic, which is not proof of security",
+          "evidence": "2 applicable message(s)",
+          "tool": "OWASP ZAP",
+          "stage": "zap"
+        }
+      ]
+    },
+    {
+      "id": "NET-ACTIVE",
+      "title": "Active backend scan (explicit approval)",
+      "category": "Backend",
+      "status": "NOT TESTED",
+      "evidence": "",
+      "tool": "",
+      "results": [],
+      "reason": "Stage not executed: ZAP active scan"
+    }
+  ],
+  "stages": [
+    {
+      "stage": "static",
+      "tool": "APK manifest analyzer",
+      "tool_version": "1.0",
+      "status": "completed",
+      "mode": "live",
+      "started": "2026-12-30T18:56:03+03:00",
+      "finished": "2026-12-30T18:56:03+03:00",
+      "limitations": [
+        "The manifest analyzer reads configuration only; code, secrets and network security files are analysed by MobSF."
+      ],
+      "data": {
+        "exported_components": [
+          {
+            "type": "activity",
+            "name": "com.example.sampleshop.MainActivity",
+            "exported": true,
+            "exported_reason": "android:exported=true",
+            "enabled": true,
+            "permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "intent_filters": [
+              {
+                "actions": [
+                  "android.intent.action.MAIN"
+                ],
+                "categories": [
+                  "android.intent.category.LAUNCHER"
+                ],
+                "data": []
+              }
+            ]
+          },
+          {
+            "type": "activity",
+            "name": "com.example.sampleshop.DeepLinkActivity",
+            "exported": true,
+            "exported_reason": "android:exported=true",
+            "enabled": true,
+            "permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "intent_filters": [
+              {
+                "actions": [
+                  "android.intent.action.VIEW"
+                ],
+                "categories": [
+                  "android.intent.category.DEFAULT"
+                ],
+                "data": [
+                  "sampleshop://open"
+                ]
+              }
+            ]
+          },
+          {
+            "type": "broadcast receiver",
+            "name": "com.example.sampleshop.PushReceiver",
+            "exported": true,
+            "exported_reason": "android:exported=true",
+            "enabled": true,
+            "permission": "com.example.sampleshop.PUSH",
+            "read_permission": null,
+            "write_permission": null,
+            "intent_filters": []
+          },
+          {
+            "type": "content provider",
+            "name": "com.example.sampleshop.OrdersProvider",
+            "exported": true,
+            "exported_reason": "android:exported=true",
+            "enabled": true,
+            "permission": null,
+            "read_permission": null,
+            "write_permission": null,
+            "intent_filters": []
+          }
+        ],
+        "permissions": [
+          "android.permission.CAMERA",
+          "android.permission.INTERNET"
+        ],
+        "libraries": {
+          "org.apache.logging.log4j:log4j-core": "2.14.1",
+          "androidx.core:core": "1.13.1"
+        },
+        "signature": {
+          "available": true,
+          "verified": false,
+          "schemes": {},
+          "subject": null,
+          "certificate_sha256": null,
+          "detail": "DOES NOT VERIFY\nERROR: Missing META-INF/MANIFEST.MF"
+        }
+      },
+      "name": "Manifest analysis"
+    },
+    {
+      "stage": "mobsf",
+      "tool": "MobSF",
+      "tool_version": "v4.7.2 (SAMPLE DATA)",
+      "status": "completed",
+      "mode": "mock",
+      "started": "2026-12-30T18:56:03+03:00",
+      "finished": "2026-12-30T18:56:03+03:00",
+      "limitations": [
+        "Static analysis does not prove exploitability; code results need manual review."
+      ],
+      "data": {
+        "app": {
+          "app_name": "Sample Shop",
+          "package_name": "com.example.sampleshop",
+          "version_name": "1.2.0",
+          "min_sdk": "23",
+          "target_sdk": "34",
+          "main_activity": "com.example.sampleshop.MainActivity",
+          "md5": "0123456789abcdef0123456789abcdef",
+          "sha256": null
+        },
+        "permissions": {
+          "android.permission.CAMERA": "dangerous",
+          "android.permission.INTERNET": "normal"
+        },
+        "exported_count": {
+          "exported_activities": 1,
+          "exported_services": 0,
+          "exported_receivers": 0,
+          "exported_providers": 1
+        },
+        "sbom_versioned": [
+          "androidx.core:core@1.13.1"
+        ],
+        "sbom_packages": 1,
+        "trackers": [
+          "Sample Analytics"
+        ],
+        "domains": [
+          "api.sampleshop.example"
+        ],
+        "severity_counts": {
+          "Critical": 0,
+          "High": 3,
+          "Medium": 2,
+          "Low": 0,
+          "Informational": 1
+        }
+      },
+      "name": "MobSF static analysis"
+    },
+    {
+      "stage": "adb",
+      "tool": "ADB",
+      "tool_version": "mock",
+      "status": "completed",
+      "mode": "mock",
+      "started": "2026-12-30T18:56:03+03:00",
+      "finished": "2026-12-30T18:56:03+03:00",
+      "limitations": [],
+      "data": {
+        "device": {
+          "model": "Sample Phone (mock)",
+          "manufacturer": "Example",
+          "android_version": "15",
+          "sdk": "35",
+          "security_patch": "2026-01-01",
+          "abi": "x86_64",
+          "build_type": "userdebug",
+          "hardware": "mock",
+          "serial": "mock-0001",
+          "is_emulator": true
+        },
+        "package": {
+          "paths": [],
+          "version_name": "1.2.0",
+          "version_code": "7",
+          "installer": null,
+          "flags": [
+            "DEBUGGABLE",
+            "HAS_CODE"
+          ],
+          "granted_permissions": [
+            "android.permission.INTERNET"
+          ],
+          "base_sha256": "e240ed54a33f0beeedc070fbfa2f691c8a4164ffaf8c3badbda853a7f78249e4",
+          "launcher": "com.example.sampleshop/.MainActivity"
+        },
+        "launch": {
+          "started": true,
+          "total_time_ms": 812,
+          "running_after_wait": true,
+          "in_foreground": true,
+          "crashed": false,
+          "observed_seconds": 10,
+          "log_lines": 140,
+          "sensitive_log_lines": [],
+          "screenshot": null
+        }
+      },
+      "name": "ADB inspection"
+    },
+    {
+      "stage": "frida",
+      "tool": "Frida",
+      "tool_version": "recorded",
+      "status": "completed",
+      "mode": "mock",
+      "started": "2026-12-30T18:56:03+03:00",
+      "finished": "2026-12-30T18:56:03+03:00",
+      "limitations": [
+        "Runtime results cover only the application flows used while observing."
+      ],
+      "data": {
+        "preflight": {
+          "client": "recorded"
+        },
+        "seconds": 60,
+        "finished": "2026-12-30T18:56:03+03:00",
+        "event_counts": {
+          "hooked": 6,
+          "preference": 2,
+          "cipher": 2,
+          "cleartext-policy": 1,
+          "connection": 1,
+          "certificate-pin": 1,
+          "application": 1
+        }
+      },
+      "name": "Frida runtime analysis"
+    },
+    {
+      "stage": "zap",
+      "tool": "OWASP ZAP",
+      "tool_version": "mock",
+      "status": "completed",
+      "mode": "mock",
+      "started": "2026-12-30T18:56:03+03:00",
+      "finished": "2026-12-30T18:56:03+03:00",
+      "limitations": [
+        "3 TLS connection(s) through the proxy were refused by the client, so their content was not inspected. The application or the system does not trust the ZAP certificate, or pins its own. ZAP does not record the host names.",
+        "Only traffic that passed through the proxy was analysed. Pinned, native or non-HTTP connections are not visible."
+      ],
+      "data": {
+        "requests": 2,
+        "https": 1,
+        "http": 1,
+        "alerts": 3,
+        "refused_tls": 3,
+        "messages_with_secret_patterns": 0,
+        "hosts": {
+          "api.sampleshop.example": 1,
+          "img.sampleshop.example": 1
+        }
+      },
+      "name": "ZAP traffic analysis"
+    }
+  ],
+  "stages_not_run": [
+    "Dependency lookup",
+    "ZAP active scan"
+  ],
+  "limitations": [
+    "The manifest analyzer reads configuration only; code, secrets and network security files are analysed by MobSF.",
+    "Static analysis does not prove exploitability; code results need manual review.",
+    "Runtime results cover only the application flows used while observing.",
+    "3 TLS connection(s) through the proxy were refused by the client, so their content was not inspected. The application or the system does not trust the ZAP certificate, or pins its own. ZAP does not record the host names.",
+    "Only traffic that passed through the proxy was analysed. Pinned, native or non-HTTP connections are not visible."
+  ]
+}

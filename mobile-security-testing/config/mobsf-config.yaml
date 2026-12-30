@@ -1,0 +1,29 @@
+# The API key is never stored here. For your own server set MOBSF_API_KEY; for the managed
+# container a random key is generated and read back from the container when it is reused.
+url: http://127.0.0.1:8000
+docker:
+  image: opensecurity/mobile-security-framework-mobsf:latest   # pin a version tag for repeatable results
+  container: mst-mobsf
+  port: 8000            # published on 127.0.0.1 only
+timeouts:               # seconds
+  pull: 1800
+  startup: 240
+  request: 60
+  upload: 600
+  scan: 1800
+  poll_interval: 5
+# MobSF level -> report severity. Levels that are not listed (secure, good) are not findings.
+severity_map:
+  high: High
+  warning: Medium
+  hotspot: Informational
+  info: Informational
+# MobSF code rule id or description (regular expression) -> check. The first match wins.
+code_checks:
+  - {match: 'log', check: STATIC-LOGGING, category: Sensitive data}
+  - {match: 'webview|javascript', check: STATIC-WEBVIEW, category: Platform interaction}
+  - {match: 'ssl|tls|cert|trust|hostname', check: STATIC-NETSEC, category: Network}
+  - {match: 'crypto|cipher|aes|ecb|cbc|rsa|md5|sha1|random|hash|weak_iv', check: STATIC-CRYPTO, category: Cryptography}
+  - {match: 'hardcoded|secret|password|api_key', check: STATIC-SECRETS, category: Sensitive data}
+  - {match: 'storage|sqlite|sql|temp|world_|clipboard|read_write_external', check: STATIC-STORAGE, category: Data storage}
+  - {match: 'root', check: STATIC-RESILIENCE, category: Resilience}

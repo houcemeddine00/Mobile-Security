@@ -1,0 +1,3 @@
+-r mobile-security-testing/requirements.txt
+pytest>=8
+pypdf>=5

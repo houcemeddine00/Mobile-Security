@@ -1,0 +1,9 @@
+{
+  "hooked": [{"area": "storage", "name": "SharedPreferences.putString"}, {"area": "crypto", "name": "Cipher.getInstance"}, {"area": "tls", "name": "SSLContext.init"}, {"area": "network", "name": "NetworkSecurityPolicy"}, {"area": "webview", "name": "WebView"}, {"area": "logs", "name": "Log.println_native"}],
+  "preference": [{"key": "session_token", "length": 180}, {"key": "theme", "length": 4}],
+  "cipher": [{"algorithm": "AES/ECB/PKCS5Padding"}, {"algorithm": "AES/GCM/NoPadding"}],
+  "cleartext-policy": [{"permitted": true}],
+  "connection": [{"scheme": "https", "host": "api.sampleshop.example"}],
+  "certificate-pin": [{"pattern": "pay.sampleshop.example"}],
+  "application": [{"debuggable": true, "debugger_attached": false}]
+}

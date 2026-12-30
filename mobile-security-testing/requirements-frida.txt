@@ -1,0 +1,3 @@
+# Only needed for the runtime stage. The server on the device must have the same version.
+frida>=17.32.1,<18
+frida-tools>=14.13,<15
