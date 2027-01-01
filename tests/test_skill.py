@@ -110,7 +110,7 @@ class FakeMobSF(BaseHTTPRequestHandler):
     def handle_any(self) -> None:
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         if self.path == "/login/":
-            return self.reply(200, {})
+            return self.reply(200, "Mob<strong>SF</strong>")
         if self.headers.get("X-Mobsf-Api-Key") != "good":
             return self.reply(401, {"error": "You are unauthorized to make this request."})
         if self.path == "/api/v1/upload":
@@ -195,7 +195,7 @@ class FakeAdb:
 @pytest.fixture
 def fake_adb(assessment: common.Assessment, monkeypatch: pytest.MonkeyPatch) -> FakeAdb:
     fake = FakeAdb(assessment.meta["apk"]["sha256"])
-    monkeypatch.setattr(load("adb-inspector"), "select_device", lambda _serial: fake)
+    monkeypatch.setattr(load("adb-inspector"), "select_device", lambda *_args: fake)
     return fake
 
 
@@ -341,7 +341,7 @@ def test_sample_report_end_to_end(tmp_path: Path) -> None:
 
 
 def test_blocked_stages_never_look_executed_or_clean(assessment: common.Assessment, monkeypatch: pytest.MonkeyPatch) -> None:
-    def no_device(_serial: str | None) -> None:
+    def no_device(*_args: object) -> None:
         raise common.StageBlocked("No Android device or emulator is connected")
 
     monkeypatch.setattr(load("adb-inspector"), "select_device", no_device)

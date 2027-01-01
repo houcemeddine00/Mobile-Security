@@ -1,0 +1,23 @@
+title: Static analysis of the APK
+purpose: What the package itself reveals or allows, before it runs.
+cases:
+  - {id: ST-01, title: Release build is not debuggable, steps: Read android:debuggable in the manifest, expected: Absent or false, verify: 'check:STATIC-DEBUG'}
+  - {id: ST-02, title: Private data is excluded from backups, steps: Read allowBackup and the backup rules, expected: Backup disabled or sensitive files excluded, verify: 'check:STATIC-BACKUP'}
+  - {id: ST-03, title: Cleartext HTTP is not permitted, steps: Read usesCleartextTraffic and targetSdk, expected: Cleartext is blocked, verify: 'check:STATIC-CLEARTEXT'}
+  - {id: ST-04, title: No unprotected exported component, steps: List exported components without a permission, expected: Only the launcher, verify: 'check:STATIC-EXPORTED'}
+  - {id: ST-05, title: Only needed permissions are requested, steps: Compare dangerous permissions with the features, expected: Each one is justified, verify: 'check:STATIC-PERMISSIONS'}
+  - {id: ST-06, title: Old Android versions are not supported, steps: Read minSdkVersion, expected: 24 or higher, verify: 'check:STATIC-SDK'}
+  - {id: ST-07, title: APK is signed with a release key, steps: Verify with apksigner, expected: Scheme v2 or newer and no debug certificate, verify: 'check:STATIC-SIGNATURE'}
+  - {id: ST-08, title: Network security configuration is strict, steps: Review trust anchors and domain rules with MobSF, expected: No user CAs or cleartext domains in release, verify: 'check:STATIC-NETSEC'}
+  - {id: ST-09, title: No hardcoded secrets, steps: Scan code and resources with MobSF, expected: No key password or token, verify: 'check:STATIC-SECRETS'}
+  - {id: ST-10, title: Strong cryptography only, steps: Scan for ECB MD5 SHA-1 and static keys, expected: None used for security, verify: 'check:STATIC-CRYPTO'}
+  - {id: ST-11, title: No insecure storage code, steps: Scan for external storage and world-readable files, expected: No sensitive use, verify: 'check:STATIC-STORAGE'}
+  - {id: ST-12, title: WebViews are locked down, steps: Scan for JavaScript interfaces file access and debugging, expected: Disabled unless needed, verify: 'check:STATIC-WEBVIEW'}
+  - {id: ST-13, title: No sensitive logging in code, steps: Scan logging calls, expected: No personal data or tokens, verify: 'check:STATIC-LOGGING'}
+  - {id: ST-14, title: No other insecure code pattern, steps: Review the remaining MobSF code rules, expected: No relevant match, verify: 'check:STATIC-CODE'}
+  - {id: ST-15, title: Native libraries are hardened, steps: 'Check NX, PIE, canary and RELRO', expected: Enabled in every library, verify: 'check:STATIC-BINARY'}
+  - {id: ST-16, title: Root detection fits the risk, steps: Look for root detection indicators, expected: Present when the application is high risk, verify: 'check:STATIC-RESILIENCE'}
+  - {id: ST-17, title: No library with a known vulnerability, steps: Look up exact versions in OSV, expected: No advisory applies, verify: 'check:DEP-VULN'}
+  - {id: ST-18, title: Deep links validate their input, steps: Read the handler of each deep link, expected: Parameters are validated and no login is bypassed, verify: manual}
+  - {id: ST-19, title: No test server in a release build, steps: Review the URLs reported by target-discovery.py, expected: Only servers of the intended environment, verify: manual}
+  - {id: ST-20, title: Release code is obfuscated, steps: Look at class names in the APK, expected: Own classes are renamed in release, verify: manual}

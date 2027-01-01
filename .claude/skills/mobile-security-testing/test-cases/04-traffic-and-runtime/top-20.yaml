@@ -1,0 +1,23 @@
+title: Recorded traffic and runtime behaviour
+purpose: What the application really sends and stores while it is used.
+cases:
+  - {id: TR-01, title: All traffic uses HTTPS, steps: Review requests recorded by ZAP, expected: No HTTP request, verify: 'check:NET-HTTPS'}
+  - {id: TR-02, title: No mixed or weak TLS use, steps: Review ZAP TLS alerts, expected: No alert, verify: 'check:NET-TLS'}
+  - {id: TR-03, title: Security headers are present, steps: Review ZAP header alerts, expected: Headers that matter for an API are set, verify: 'check:NET-HEADERS'}
+  - {id: TR-04, title: Cookies have security attributes, steps: Review ZAP cookie alerts, expected: Secure HttpOnly and SameSite, verify: 'check:NET-COOKIES'}
+  - {id: TR-05, title: No sensitive data in URLs or responses, steps: Review ZAP disclosure alerts, expected: No alert, verify: 'check:NET-SENSITIVE'}
+  - {id: TR-06, title: Session handling shows no weakness, steps: Review ZAP session alerts, expected: No alert, verify: 'check:NET-AUTH'}
+  - {id: TR-07, title: Server does not reveal its software, steps: Review ZAP banner alerts, expected: No product version, verify: 'check:NET-DISCLOSURE'}
+  - {id: TR-08, title: No other backend misconfiguration, steps: Review the remaining ZAP alerts, expected: No relevant alert, verify: 'check:NET-MISCONFIG'}
+  - {id: TR-09, title: Local storage holds no clear secret, steps: Observe storage calls with Frida, expected: Encrypted or absent, verify: 'check:RT-STORAGE'}
+  - {id: TR-10, title: Strong cryptography at runtime, steps: Observe cipher calls with Frida, expected: No weak algorithm, verify: 'check:RT-CRYPTO'}
+  - {id: TR-11, title: Certificates are validated at runtime, steps: Observe trust managers with Frida, expected: No accept-all code, verify: 'check:RT-TLS'}
+  - {id: TR-12, title: Runtime network policy is strict, steps: Observe connections with Frida, expected: No cleartext, verify: 'check:RT-NETWORK'}
+  - {id: TR-13, title: WebView settings are safe at runtime, steps: Observe WebViews with Frida, expected: No unsafe setting, verify: 'check:RT-WEBVIEW'}
+  - {id: TR-14, title: No debugging exposure at runtime, steps: Observe debug flags with Frida, expected: None, verify: 'check:RT-DEBUG'}
+  - {id: TR-15, title: Application refuses an untrusted proxy, steps: Use ZAP without installing its certificate, expected: HTTPS connections fail, verify: manual}
+  - {id: TR-16, title: Third parties receive no personal data, steps: Review requests to other hosts in ZAP, expected: No personal data, verify: manual}
+  - {id: TR-17, title: Only needed personal data is sent, steps: Review request bodies in ZAP, expected: No unneeded field, verify: manual}
+  - {id: TR-18, title: Responses hold only displayed data, steps: Compare responses with the screens, expected: No hidden sensitive field, verify: manual}
+  - {id: TR-19, title: Logout reaches the server, steps: Log out and look in ZAP, expected: A logout request is sent, verify: manual}
+  - {id: TR-20, title: No traffic before consent, steps: Start a fresh installation and look in ZAP, expected: No tracking before consent, verify: manual}

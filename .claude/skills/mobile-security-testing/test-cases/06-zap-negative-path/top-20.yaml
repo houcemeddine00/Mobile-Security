@@ -1,0 +1,23 @@
+title: ZAP negative path
+purpose: Invalid, forbidden and hostile use is refused. Every request is sent through ZAP.
+cases:
+  - {id: NP-01, title: Wrong password is refused, steps: Log in with the right user and a wrong password, expected: 4xx and no session, verify: 'test:wrong_password', severity: Critical}
+  - {id: NP-02, title: Unknown user looks like a wrong password, steps: Compare both answers, expected: Same status and message, verify: 'test:no_user_enumeration', severity: Medium}
+  - {id: NP-03, title: Empty credentials are refused, steps: Log in with empty values, expected: 4xx, verify: 'test:empty_credentials', severity: High}
+  - {id: NP-04, title: Private endpoint needs a session, steps: GET each private endpoint without a session, expected: 401 or 403, verify: 'test:no_session', severity: Critical, production: true}
+  - {id: NP-05, title: Invalid token is refused, steps: Send a random token, expected: 401 or 403, verify: 'test:garbage_token', severity: Critical, production: true}
+  - {id: NP-06, title: Altered token is refused, steps: Change the JWT payload and keep the signature, expected: 401 or 403, verify: 'test:altered_token', severity: Critical}
+  - {id: NP-07, title: Unsigned token is refused, steps: Send the JWT with alg none, expected: 401 or 403, verify: 'test:unsigned_token', severity: Critical}
+  - {id: NP-08, title: Token stops working after logout, steps: Log out and use the old token, expected: 401 or 403, verify: 'test:token_after_logout', severity: Medium}
+  - {id: NP-09, title: Data of another user is refused, steps: Read an owned endpoint with the second account, expected: 403 or 404, verify: 'test:other_user', severity: High}
+  - {id: NP-10, title: Normal user cannot use admin endpoints, steps: GET each admin endpoint with the test account, expected: 403; a 404 needs a check of the path, verify: 'test:admin_refused', severity: Critical}
+  - {id: NP-11, title: TRACE method is refused, steps: Send TRACE, expected: 4xx or 501, verify: 'test:trace_refused', severity: Low}
+  - {id: NP-12, title: SQL injection does not log in, steps: Log in with a SQL condition, expected: 4xx without database error, verify: 'test:sql_login', severity: Critical}
+  - {id: NP-13, title: NoSQL operator does not log in, steps: Log in with an operator object, expected: 4xx, verify: 'test:nosql_login', severity: Critical}
+  - {id: NP-14, title: SQL in a query parameter is harmless, steps: Put a quote in each parameter, expected: No 5xx or database error, verify: 'test:sql_query', severity: High}
+  - {id: NP-15, title: Script input is not reflected, steps: Put a script tag in each parameter, expected: Not returned as HTML, verify: 'test:script_query', severity: Medium}
+  - {id: NP-16, title: Path traversal is refused, steps: Put ../ sequences in each parameter, expected: No system file content, verify: 'test:traversal', severity: High}
+  - {id: NP-17, title: Wrong content type is refused, steps: Send the login as text/plain, expected: 4xx, verify: 'test:wrong_type', severity: Low}
+  - {id: NP-18, title: Broken JSON shows no internals, steps: Send incomplete JSON, expected: 4xx without stack trace, verify: 'test:broken_json', severity: Low}
+  - {id: NP-19, title: Foreign origin is not trusted, steps: Send an unknown Origin, expected: Not allowed with credentials, verify: 'test:foreign_origin', severity: Medium, production: true}
+  - {id: NP-20, title: Repeated wrong logins are limited, steps: Send 10 wrong logins for an unknown user, expected: 429 423 or a growing delay, verify: 'test:login_limit', severity: Medium}

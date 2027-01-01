@@ -1,0 +1,23 @@
+title: ZAP happy path
+purpose: Valid use works, and works securely. Every request is sent through ZAP.
+cases:
+  - {id: HP-01, title: Valid login succeeds, steps: Log in with the test account, expected: 2xx and a session, verify: 'test:login_ok', production: true}
+  - {id: HP-02, title: Login is encrypted, steps: Read the scheme of the login request, expected: HTTPS, verify: 'test:login_https', severity: High, production: true}
+  - {id: HP-03, title: Private reads work with a session, steps: GET each private endpoint with the session, expected: 2xx, verify: 'test:private_reads', production: true}
+  - {id: HP-04, title: Public reads work, steps: GET each public endpoint, expected: 2xx, verify: 'test:public_reads', production: true}
+  - {id: HP-05, title: Allowed write succeeds, steps: Send each write marked disposable, expected: 2xx, verify: 'test:write_ok'}
+  - {id: HP-06, title: JSON has the right content type, steps: Compare body and Content-Type, expected: application/json for JSON, verify: 'test:json_type', severity: Low, production: true}
+  - {id: HP-07, title: Same request gives the same status, steps: Send each private read twice, expected: Equal status, verify: 'test:repeatable', production: true}
+  - {id: HP-08, title: Normal responses are fast, steps: Time each read, expected: Below 3 seconds, verify: 'test:fast', production: true}
+  - {id: HP-09, title: Password is not returned at login, steps: Search the login response, expected: Password absent, verify: 'test:password_not_echoed', severity: High, production: true}
+  - {id: HP-10, title: Reads return no secret field, steps: Search JSON keys for password hash and secret, expected: None, verify: 'test:no_secret_fields', severity: High, production: true}
+  - {id: HP-11, title: Session token expires, steps: Read exp of the JWT, expected: Present and at most 24 hours, verify: 'test:token_expires', severity: Medium, production: true}
+  - {id: HP-12, title: Token is signed, steps: Read alg of the JWT, expected: Not none, verify: 'test:token_signed', severity: High, production: true}
+  - {id: HP-13, title: Token holds no secret, steps: Read the JWT claims, expected: No password or card field, verify: 'test:token_claims', severity: High, production: true}
+  - {id: HP-14, title: Each login gives a new session, steps: Log in twice, expected: Different tokens, verify: 'test:new_session', severity: Medium, production: true}
+  - {id: HP-15, title: Private responses are not cached, steps: Read Cache-Control, expected: no-store no-cache or private, verify: 'test:not_cached', severity: Low, production: true}
+  - {id: HP-16, title: Session cookies are protected, steps: Read Set-Cookie of the login, expected: HttpOnly and Secure, verify: 'test:cookie_flags', severity: Medium, production: true}
+  - {id: HP-17, title: Server hides its version, steps: Read Server and X-Powered-By, expected: No product version, verify: 'test:no_banner', severity: Low, production: true}
+  - {id: HP-18, title: HSTS is set, steps: Read Strict-Transport-Security, expected: Present on HTTPS, verify: 'test:hsts', severity: Low, production: true}
+  - {id: HP-19, title: Content sniffing is disabled, steps: Read X-Content-Type-Options, expected: nosniff, verify: 'test:nosniff', severity: Low, production: true}
+  - {id: HP-20, title: Logout succeeds, steps: Log out with a fresh session, expected: 2xx or redirect, verify: 'test:logout_ok', production: true}

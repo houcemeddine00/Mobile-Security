@@ -4,7 +4,7 @@
 
 - Package: `com.example.sampleshop` 1.2.0 (7)
 - SHA-256: `e240ed54a33f0beeedc070fbfa2f691c8a4164ffaf8c3badbda853a7f78249e4`
-- Generated: 2026-12-30T18:56:04+03:00
+- Generated: 2027-01-01T20:14:07+03:00
 
 ## Result
 
@@ -31,6 +31,7 @@ This example shows the report format for a fictional application. The APK is a s
 | Frida runtime analysis | Frida recorded | completed | mock |
 | ZAP traffic analysis | OWASP ZAP mock | completed | mock |
 | Dependency lookup | - | not run | - |
+| ZAP happy, negative and edge tests | - | not run | - |
 | ZAP active scan | - | not run | - |
 
 ## Findings
@@ -96,7 +97,24 @@ This example shows the report format for a fictional application. The APK is a s
 | Authentication and session management indicators | WARNING | The passive rules raised no alert on the observed traffic, which is not proof of security |
 | Server information disclosure | WARNING | 1 alert(s) need review (0 of medium or high risk) |
 | Other backend misconfigurations | WARNING | The passive rules raised no alert on the observed traffic, which is not proof of security |
+| Server test cases | NOT TESTED | Stage not executed: ZAP happy, negative and edge tests |
+| Happy path test cases | NOT TESTED | Stage not executed: ZAP happy, negative and edge tests |
+| Negative path test cases | NOT TESTED | Stage not executed: ZAP happy, negative and edge tests |
+| Edge case test cases | NOT TESTED | Stage not executed: ZAP happy, negative and edge tests |
 | Active backend scan (explicit approval) | NOT TESTED | Stage not executed: ZAP active scan |
+
+## Top 20 test cases by stage
+
+| Stage | PASS | FAIL | WARNING | BLOCKED | NOT TESTED |
+|---|---|---|---|---|---|
+| 01-static-analysis | 1 | 4 | 6 | 0 | 9 |
+| 02-server | 0 | 0 | 0 | 0 | 20 |
+| 03-device | 3 | 1 | 0 | 0 | 16 |
+| 04-traffic-and-runtime | 0 | 2 | 10 | 0 | 8 |
+| 05-zap-happy-path | 0 | 0 | 0 | 0 | 20 |
+| 06-zap-negative-path | 0 | 0 | 0 | 0 | 20 |
+| 07-zap-edge-cases | 0 | 0 | 0 | 0 | 20 |
+| 08-zap-active-scan | 0 | 0 | 0 | 0 | 20 |
 
 ## Limitations
 

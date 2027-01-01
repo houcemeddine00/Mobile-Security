@@ -1,0 +1,23 @@
+title: ZAP active scan
+purpose: ZAP attacks the recorded calls with its own rules. Staging or test only, after approval.
+cases:
+  - {id: AS-01, title: No SQL injection, steps: Run ZAP rule 40018 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:40018'}
+  - {id: AS-02, title: No reflected cross-site scripting, steps: Run ZAP rule 40012 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:40012'}
+  - {id: AS-03, title: No path traversal, steps: Run ZAP rule 6 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:6'}
+  - {id: AS-04, title: No remote file inclusion, steps: Run ZAP rule 7 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:7'}
+  - {id: AS-05, title: No operating system command injection, steps: Run ZAP rule 90020 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:90020'}
+  - {id: AS-06, title: No server-side code injection, steps: Run ZAP rule 90019 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:90019'}
+  - {id: AS-07, title: No server-side template injection, steps: Run ZAP rule 90035 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:90035'}
+  - {id: AS-08, title: No XML external entity, steps: Run ZAP rule 90023 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:90023'}
+  - {id: AS-09, title: No header injection, steps: Run ZAP rule 40003 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:40003'}
+  - {id: AS-10, title: No parameter tampering, steps: Run ZAP rule 40008 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:40008'}
+  - {id: AS-11, title: No server-side include, steps: Run ZAP rule 40009 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:40009'}
+  - {id: AS-12, title: No open redirect, steps: Run ZAP rule 20019 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:20019'}
+  - {id: AS-13, title: No directory browsing, steps: Run ZAP rule 0 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:0'}
+  - {id: AS-14, title: No readable .htaccess file, steps: Run ZAP rule 40032 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:40032'}
+  - {id: AS-15, title: No readable .env file, steps: Run ZAP rule 40034 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:40034'}
+  - {id: AS-16, title: No hidden file, steps: Run ZAP rule 40035 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:40035'}
+  - {id: AS-17, title: No open Spring actuator, steps: Run ZAP rule 40042 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:40042'}
+  - {id: AS-18, title: No Log4Shell, steps: Run ZAP rule 40043 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:40043'}
+  - {id: AS-19, title: No reachable cloud metadata, steps: Run ZAP rule 90034 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:90034'}
+  - {id: AS-20, title: No readable WEB-INF folder, steps: Run ZAP rule 10045 on the recorded calls, expected: The rule runs and raises no alert, verify: 'rule:10045'}

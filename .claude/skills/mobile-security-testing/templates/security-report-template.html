@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobile security report - {{ r.assessment.apk.app_name }}</title>
+<style>
+  body { font: 15px/1.5 system-ui, "Segoe UI", Arial, sans-serif; color: #1d2433; margin: 0; background: #fff; }
+  header { background: #14213d; color: #fff; padding: 2rem; }
+  main { max-width: 70rem; margin: 0 auto; padding: 1rem 2rem 4rem; }
+  h1 { margin: 0; } h2 { color: #14213d; border-bottom: 1px solid #d5dae3; margin-top: 2.5rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th { background: #14213d; color: #fff; text-align: left; }
+  th, td { padding: .4rem .6rem; vertical-align: top; border-bottom: 1px solid #d5dae3; overflow-wrap: anywhere; }
+  .tiles { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .tile { flex: 1 1 7rem; color: #fff; padding: .8rem; text-align: center; } .tile b { display: block; font-size: 1.6rem; }
+  .sample { background: #fdecea; border: 2px solid #c0392b; padding: 1rem; font-weight: 600; }
+  article { border-left: 4px solid; padding: .1rem 0 .1rem 1rem; margin: 1.5rem 0; }
+  dt { font-weight: 600; color: #5b6475; margin-top: .5rem; } dd { margin: 0; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<header><h1>Mobile Application Security Report</h1><p>{{ r.assessment.apk.app_name }}</p></header>
+<main>
+{% if r.sample_data %}<p class="sample">SAMPLE DATA: part of this report comes from mock tool output. It is not a real assessment.</p>{% endif %}
+<table>
+  <tr><td>Package</td><td>{{ r.assessment.apk.package_name }} {{ r.assessment.apk.version_name }} ({{ r.assessment.apk.version_code }})</td></tr>
+  <tr><td>APK SHA-256</td><td>{{ r.assessment.apk.sha256 }}</td></tr>
+  <tr><td>Assessment date</td><td>{{ r.assessment.created }}</td></tr>
+  <tr><td>Report version</td><td>{{ r.report_version }}</td></tr>
+</table>
+
+<h2>Executive summary</h2>
+{% if r.executive_summary %}<p>{{ r.executive_summary }}</p>{% endif %}
+<div class="tiles">{% for name, count in r.counts.items() %}<div class="tile" style="background:{{ severity_color[name] }}"><b>{{ count }}</b>{{ name }}</div>{% endfor %}</div>
+<p>{{ r.total }} finding(s). {{ r.false_positive_candidates }} false-positive candidate(s) are listed but not counted. No overall score is given.</p>
+
+<h2>Stages</h2>
+<table><tr><th>Stage</th><th>Tool</th><th>Version</th><th>Status</th><th>Source</th></tr>
+{% for s in r.stages %}<tr><td>{{ s.name }}</td><td>{{ s.tool }}</td><td>{{ s.tool_version }}</td><td>{{ s.status }}</td><td>{{ s.mode }}</td></tr>{% endfor %}
+{% for name in r.stages_not_run %}<tr><td>{{ name }}</td><td>-</td><td>-</td><td>not run</td><td>-</td></tr>{% endfor %}
+</table>
+
+<h2>Security checks</h2>
+<table><tr><th>Check</th><th>Status</th><th>Reason</th><th>Evidence</th></tr>
+{% for c in r.checks %}<tr><td>{{ c.title }}</td><td><b style="color:{{ status_color[c.status] }}">{{ c.status }}</b></td><td>{{ c.reason }}</td><td>{{ c.evidence or "-" }}</td></tr>{% endfor %}
+</table>
+
+<h2>Test cases by stage</h2>
+{% for s in r.test_stages %}<h3>{{ s.title }}</h3>
+<table><tr><th>ID</th><th>Test case</th><th>Expected</th><th>Result</th><th>Actual</th></tr>
+{% for c in s.cases %}<tr><td>{{ c.id }}</td><td>{{ c.title }}</td><td>{{ c.expected }}</td><td><b style="color:{{ status_color[c.status] }}">{{ c.status }}</b></td><td>{{ c.reason }}</td></tr>{% endfor %}
+</table>{% endfor %}
+
+<h2>Findings</h2>
+{% for f in r.findings %}
+<article style="border-color:{{ severity_color[f.severity] }}">
+  <h3>{{ f.id }} {{ f.title }}</h3>
+  <p><b style="color:{{ severity_color[f.severity] }}">{{ f.severity }}</b> | {{ f.verification }} | {{ f.category }} | {{ f.layer }}</p>
+  <dl>
+    <dt>Component</dt><dd>{{ f.component }}</dd>
+    <dt>Description</dt><dd>{{ f.description }}</dd>
+    <dt>Evidence</dt>{% for s in f.sources %}<dd>[{{ s.tool }}] {{ s.evidence }}</dd>{% endfor %}
+    <dt>Risk</dt><dd>{{ f.risk }}</dd>
+    <dt>Remediation</dt><dd>{{ f.remediation }}</dd>
+    {% if f.cvss %}<dt>CVSS 3.1</dt><dd>{{ f.cvss.score }} ({{ f.cvss.vector }})</dd>{% endif %}
+    {% if f.triage %}<dt>Analyst review</dt><dd>{{ f.triage.rationale }}</dd>{% endif %}
+  </dl>
+</article>
+{% else %}<p>No finding was recorded.</p>{% endfor %}
+
+<h2>Limitations</h2>
+<ul>{% for item in r.limitations %}<li>{{ item }}</li>{% endfor %}</ul>
+</main>
+</body>
+</html>

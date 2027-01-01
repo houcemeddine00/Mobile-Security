@@ -1,3 +1,4 @@
--r mobile-security-testing/requirements.txt
+-r .claude/skills/mobile-security-testing/requirements.txt
 pytest>=8
 pypdf>=5
+pytest-xdist>=3.5

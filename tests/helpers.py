@@ -9,7 +9,7 @@ from types import ModuleType
 from typing import Any
 
 REPO = Path(__file__).resolve().parent.parent
-SKILL = REPO / "mobile-security-testing"
+SKILL = REPO / ".claude" / "skills" / "mobile-security-testing"
 SCRIPTS, FIXTURES = SKILL / "scripts", REPO / "tests" / "fixtures"
 sys.path.insert(0, str(SCRIPTS))
 

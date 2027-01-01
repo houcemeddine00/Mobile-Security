@@ -1,0 +1,23 @@
+title: Physical device
+purpose: Installation and behaviour of the application on a real phone.
+cases:
+  - {id: DV-01, title: A phone is connected and authorized, steps: adb-inspector.py --physical, expected: Device state is device, verify: 'check:ADB-DEVICE'}
+  - {id: DV-02, title: The tested build is installed, steps: Compare SHA-256 on the phone with the APK, expected: Identical, verify: 'check:ADB-INSTALLED'}
+  - {id: DV-03, title: Installed application is not debuggable, steps: Read the package flags, expected: No DEBUGGABLE flag, verify: 'check:ADB-FLAGS'}
+  - {id: DV-04, title: Application starts without a crash, steps: Launch and wait, expected: It keeps running, verify: 'check:ADB-LAUNCH'}
+  - {id: DV-05, title: Logs hold no sensitive data, steps: Read the log lines of the process, expected: No token password or personal data, verify: 'check:ADB-LOGS'}
+  - {id: DV-06, title: Happy path works on the phone, steps: Log in and use the main features through ZAP, expected: Every screen loads, verify: manual}
+  - {id: DV-07, title: Wrong password is refused on the phone, steps: Log in with a wrong password, expected: Neutral message and no access, verify: manual}
+  - {id: DV-08, title: Screens stay closed after logout, steps: Log out and press Back, expected: No private screen returns, verify: manual}
+  - {id: DV-09, title: Session ends after inactivity, steps: Leave the application idle, expected: Login is asked again as specified, verify: manual}
+  - {id: DV-10, title: Recent-apps preview hides private data, steps: Open the recent applications on a private screen, expected: Content is hidden, verify: manual}
+  - {id: DV-11, title: Passwords cannot be copied, steps: Long-press the password field, expected: No copy and hidden characters, verify: manual}
+  - {id: DV-12, title: Keyboard does not learn secrets, steps: Type a password and look for suggestions, expected: None, verify: manual}
+  - {id: DV-13, title: Denied permission is handled, steps: Refuse each permission, expected: No crash and no bypass, verify: manual}
+  - {id: DV-14, title: Deep link needs login, steps: Open a private deep link while logged out, expected: Login screen, verify: manual}
+  - {id: DV-15, title: Loss of network is safe, steps: Switch on airplane mode during a request, expected: Clear error and no cached private data, verify: manual}
+  - {id: DV-16, title: Process death keeps the session safe, steps: Stop the application and start it again, expected: Correct session state, verify: manual}
+  - {id: DV-17, title: Double tap sends one request, steps: Tap submit twice quickly and look in ZAP, expected: One record is created, verify: manual}
+  - {id: DV-18, title: Wrong device time is handled, steps: Move the clock one day forward, expected: No access with an expired session, verify: manual}
+  - {id: DV-19, title: Notifications hide private data, steps: Trigger a notification on the lock screen, expected: No private content, verify: manual}
+  - {id: DV-20, title: Uninstall removes the data, steps: Uninstall install again and open, expected: No earlier session, verify: manual}

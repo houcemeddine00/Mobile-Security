@@ -1,0 +1,23 @@
+title: ZAP edge cases
+purpose: Unusual but possible input is handled without errors. Every request is sent through ZAP.
+cases:
+  - {id: EC-01, title: Empty body, steps: Send the login without a body, expected: 4xx, verify: 'test:empty_body', severity: Low}
+  - {id: EC-02, title: Null values, steps: Send null for each login field, expected: 4xx, verify: 'test:null_values', severity: Low}
+  - {id: EC-03, title: Missing field, steps: Leave out each login field in turn, expected: 4xx, verify: 'test:missing_field', severity: Low}
+  - {id: EC-04, title: Wrong data types, steps: Send numbers and lists for text, expected: 4xx, verify: 'test:wrong_types', severity: Low}
+  - {id: EC-05, title: Very long value, steps: Send a user name of 10000 characters, expected: 4xx, verify: 'test:long_value', severity: Low}
+  - {id: EC-06, title: Very large body, steps: Send a login body of 2 MB, expected: 4xx, verify: 'test:large_body', severity: Medium}
+  - {id: EC-07, title: Arabic text and emoji, steps: Send an Arabic and emoji user name, expected: 4xx and no server error, verify: 'test:unicode', severity: Low}
+  - {id: EC-08, title: Null byte, steps: Send a user name with a null byte, expected: 4xx, verify: 'test:null_byte', severity: Low}
+  - {id: EC-09, title: Spaces around the password, steps: Add a space to the right password, expected: Refused, verify: 'test:padded_password', severity: Low}
+  - {id: EC-10, title: Deeply nested JSON, steps: Send 500 nested objects, expected: 4xx, verify: 'test:nested_json', severity: Medium}
+  - {id: EC-11, title: Unknown extra fields, steps: Add role admin to the login, expected: Ignored or refused, verify: 'test:extra_fields', severity: High}
+  - {id: EC-12, title: Negative number, steps: Set numeric parameters to -1, expected: No server error, verify: 'test:negative_number', severity: Low}
+  - {id: EC-13, title: Number above the integer limit, steps: Set numeric parameters to 99999999999999999999, expected: No server error, verify: 'test:huge_number', severity: Low}
+  - {id: EC-14, title: Text instead of a number, steps: Set numeric parameters to abc, expected: No server error, verify: 'test:text_number', severity: Low}
+  - {id: EC-15, title: Very large page size, steps: Set limit to 100000, expected: Response below 1 MB and no server error, verify: 'test:large_page', severity: Medium}
+  - {id: EC-16, title: Identifier that does not exist, steps: Use an unused identifier in the path, expected: 4xx, verify: 'test:unknown_id', severity: Low}
+  - {id: EC-17, title: Repeated parameter, steps: Send each parameter twice, expected: No server error, verify: 'test:repeated_parameter', severity: Low}
+  - {id: EC-18, title: Path variants keep the access rule, steps: Add slashes dots and capitals to private paths without a session, expected: No access, verify: 'test:path_variants', severity: Critical}
+  - {id: EC-19, title: Parallel requests, steps: Send the same read 10 times at once, expected: Equal status without server error, verify: 'test:parallel', severity: Medium}
+  - {id: EC-20, title: Server works after the tests, steps: Repeat a normal read at the end, expected: Same status as before, verify: 'test:still_alive', severity: High, production: true}

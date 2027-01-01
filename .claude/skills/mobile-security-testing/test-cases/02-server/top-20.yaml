@@ -1,0 +1,23 @@
+title: Server and project start
+purpose: The server is the right one, is reachable and exposes nothing by itself.
+cases:
+  - {id: SV-01, title: Server answers through ZAP, steps: GET the base URL, expected: Any HTTP response, verify: 'test:server_answers', production: true}
+  - {id: SV-02, title: Certificate is valid, steps: Connect with full certificate validation, expected: Trusted chain and matching host name, verify: 'test:certificate_valid', severity: High, production: true}
+  - {id: SV-03, title: Certificate does not expire soon, steps: Read the end date, expected: At least 30 days left, verify: 'test:certificate_lifetime', severity: Low, production: true}
+  - {id: SV-04, title: TLS 1.0 and 1.1 are refused, steps: Offer only the old versions, expected: Handshake fails, verify: 'test:old_tls_refused', severity: Medium, production: true}
+  - {id: SV-05, title: TLS 1.2 or newer is supported, steps: Connect with a modern client, expected: TLS 1.2 or 1.3 is negotiated, verify: 'test:modern_tls', severity: Medium, production: true}
+  - {id: SV-06, title: HTTP is redirected or closed, steps: Request the host over port 80, expected: Redirect to HTTPS or no answer, verify: 'test:http_redirects', severity: Medium, production: true}
+  - {id: SV-07, title: Error page shows no internals, steps: GET a path that does not exist, expected: No stack trace or file path, verify: 'test:error_page_clean', severity: Low, production: true}
+  - {id: SV-08, title: .env file is not served, steps: GET /.env, expected: Not available, verify: 'test:env_hidden', severity: High, production: true}
+  - {id: SV-09, title: Git repository is not served, steps: GET /.git/HEAD, expected: Not available, verify: 'test:git_hidden', severity: High, production: true}
+  - {id: SV-10, title: API documentation is not public, steps: GET the usual Swagger and OpenAPI paths, expected: Not available without login, verify: 'test:docs_hidden', severity: Low, production: true}
+  - {id: SV-11, title: Management endpoints are not public, steps: GET /actuator/env /metrics and /debug, expected: Not available without login, verify: 'test:management_hidden', severity: High, production: true}
+  - {id: SV-12, title: No directory listing, steps: GET the usual upload and static folders, expected: No index of files, verify: 'test:no_listing', severity: Medium, production: true}
+  - {id: SV-13, title: Environment is confirmed by the user, steps: Ask whether the server is staging test or production, expected: The answer is recorded, verify: manual}
+  - {id: SV-14, title: Backend dependencies install, steps: project-runner.py start, expected: No error, verify: manual, only: project}
+  - {id: SV-15, title: Backend starts from the project, steps: project-runner.py start, expected: The port answers, verify: manual, only: project}
+  - {id: SV-16, title: Backend uses a local or test database, steps: Read remote_services of the plan, expected: No production host, verify: manual, only: project}
+  - {id: SV-17, title: Secrets are not in version control, steps: Read tracked_secret_files of the plan, expected: Empty, verify: manual, only: project}
+  - {id: SV-18, title: Backend listens on this laptop only, steps: Read listening address during the run, expected: 127.0.0.1, verify: manual, only: project}
+  - {id: SV-19, title: Application builds from the project, steps: project-runner.py build, expected: An APK is produced, verify: manual, only: project}
+  - {id: SV-20, title: Application uses the tested backend, steps: Compare the hosts in ZAP with the plan, expected: Same server, verify: manual}

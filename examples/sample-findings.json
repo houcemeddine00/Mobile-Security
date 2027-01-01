@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "generated": "2026-12-30T18:56:04+03:00",
+  "generated": "2027-01-01T20:14:07+03:00",
   "report_version": "1.0 (sample)",
   "sample_data": true,
   "assessment": {
     "schema": 1,
-    "created": "2026-12-30T18:56:03+03:00",
+    "created": "2027-01-01T20:14:07+03:00",
     "apk": {
       "file_name": "sample-app.apk",
       "size_bytes": 1746,
@@ -161,7 +161,7 @@
     "WARNING": 16,
     "PASS": 4,
     "BLOCKED": 0,
-    "NOT TESTED": 10
+    "NOT TESTED": 14
   },
   "findings": [
     {
@@ -1518,6 +1518,46 @@
       ]
     },
     {
+      "id": "NET-SERVER",
+      "title": "Server test cases",
+      "category": "Backend configuration",
+      "status": "NOT TESTED",
+      "evidence": "",
+      "tool": "",
+      "results": [],
+      "reason": "Stage not executed: ZAP happy, negative and edge tests"
+    },
+    {
+      "id": "NET-HAPPY",
+      "title": "Happy path test cases",
+      "category": "Backend",
+      "status": "NOT TESTED",
+      "evidence": "",
+      "tool": "",
+      "results": [],
+      "reason": "Stage not executed: ZAP happy, negative and edge tests"
+    },
+    {
+      "id": "NET-NEGATIVE",
+      "title": "Negative path test cases",
+      "category": "Backend",
+      "status": "NOT TESTED",
+      "evidence": "",
+      "tool": "",
+      "results": [],
+      "reason": "Stage not executed: ZAP happy, negative and edge tests"
+    },
+    {
+      "id": "NET-EDGE",
+      "title": "Edge case test cases",
+      "category": "Backend",
+      "status": "NOT TESTED",
+      "evidence": "",
+      "tool": "",
+      "results": [],
+      "reason": "Stage not executed: ZAP happy, negative and edge tests"
+    },
+    {
       "id": "NET-ACTIVE",
       "title": "Active backend scan (explicit approval)",
       "category": "Backend",
@@ -1528,6 +1568,1720 @@
       "reason": "Stage not executed: ZAP active scan"
     }
   ],
+  "test_stages": [
+    {
+      "folder": "01-static-analysis",
+      "title": "Static analysis of the APK",
+      "purpose": "What the package itself reveals or allows, before it runs.",
+      "cases": [
+        {
+          "id": "ST-01",
+          "title": "Release build is not debuggable",
+          "steps": "Read android:debuggable in the manifest",
+          "expected": "Absent or false",
+          "severity": "",
+          "status": "FAIL",
+          "reason": "MobSF reports high-severity results; verify them",
+          "evidence": "1 high"
+        },
+        {
+          "id": "ST-02",
+          "title": "Private data is excluded from backups",
+          "steps": "Read allowBackup and the backup rules",
+          "expected": "Backup disabled or sensitive files excluded",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "Application data may be included in backups",
+          "evidence": "android:allowBackup=absent (defaults to true)"
+        },
+        {
+          "id": "ST-03",
+          "title": "Cleartext HTTP is not permitted",
+          "steps": "Read usesCleartextTraffic and targetSdk",
+          "expected": "Cleartext is blocked",
+          "severity": "",
+          "status": "FAIL",
+          "reason": "MobSF reports high-severity results; verify them",
+          "evidence": "1 high"
+        },
+        {
+          "id": "ST-04",
+          "title": "No unprotected exported component",
+          "steps": "List exported components without a permission",
+          "expected": "Only the launcher",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "MobSF reports results that need review",
+          "evidence": "1 warning"
+        },
+        {
+          "id": "ST-05",
+          "title": "Only needed permissions are requested",
+          "steps": "Compare dangerous permissions with the features",
+          "expected": "Each one is justified",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "Dangerous permissions need a business justification",
+          "evidence": "CAMERA"
+        },
+        {
+          "id": "ST-06",
+          "title": "Old Android versions are not supported",
+          "steps": "Read minSdkVersion",
+          "expected": "24 or higher",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "Installs on Android versions without security updates",
+          "evidence": "minSdk=23, targetSdk=34"
+        },
+        {
+          "id": "ST-07",
+          "title": "APK is signed with a release key",
+          "steps": "Verify with apksigner",
+          "expected": "Scheme v2 or newer and no debug certificate",
+          "severity": "",
+          "status": "FAIL",
+          "reason": "Signature verification failed",
+          "evidence": "DOES NOT VERIFY\nERROR: Missing META-INF/MANIFEST.MF"
+        },
+        {
+          "id": "ST-08",
+          "title": "Network security configuration is strict",
+          "steps": "Review trust anchors and domain rules with MobSF",
+          "expected": "No user CAs or cleartext domains in release",
+          "severity": "",
+          "status": "PASS",
+          "reason": "MobSF positively identified a secure configuration",
+          "evidence": "1 secure"
+        },
+        {
+          "id": "ST-09",
+          "title": "No hardcoded secrets",
+          "steps": "Scan code and resources with MobSF",
+          "expected": "No key password or token",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "MobSF reports results that need review",
+          "evidence": "1 warning"
+        },
+        {
+          "id": "ST-10",
+          "title": "Strong cryptography only",
+          "steps": "Scan for ECB MD5 SHA-1 and static keys",
+          "expected": "None used for security",
+          "severity": "",
+          "status": "FAIL",
+          "reason": "MobSF reports high-severity results; verify them",
+          "evidence": "1 high"
+        },
+        {
+          "id": "ST-11",
+          "title": "No insecure storage code",
+          "steps": "Scan for external storage and world-readable files",
+          "expected": "No sensitive use",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+          "evidence": ""
+        },
+        {
+          "id": "ST-12",
+          "title": "WebViews are locked down",
+          "steps": "Scan for JavaScript interfaces file access and debugging",
+          "expected": "Disabled unless needed",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+          "evidence": ""
+        },
+        {
+          "id": "ST-13",
+          "title": "No sensitive logging in code",
+          "steps": "Scan logging calls",
+          "expected": "No personal data or tokens",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "Only informational results",
+          "evidence": "1 info"
+        },
+        {
+          "id": "ST-14",
+          "title": "No other insecure code pattern",
+          "steps": "Review the remaining MobSF code rules",
+          "expected": "No relevant match",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+          "evidence": ""
+        },
+        {
+          "id": "ST-15",
+          "title": "Native libraries are hardened",
+          "steps": "Check NX, PIE, canary and RELRO",
+          "expected": "Enabled in every library",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+          "evidence": ""
+        },
+        {
+          "id": "ST-16",
+          "title": "Root detection fits the risk",
+          "steps": "Look for root detection indicators",
+          "expected": "Present when the application is high risk",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "MobSF returned no result for this area, which does not prove that it is secure",
+          "evidence": ""
+        },
+        {
+          "id": "ST-17",
+          "title": "No library with a known vulnerability",
+          "steps": "Look up exact versions in OSV",
+          "expected": "No advisory applies",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "ST-18",
+          "title": "Deep links validate their input",
+          "steps": "Read the handler of each deep link",
+          "expected": "Parameters are validated and no login is bypassed",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "ST-19",
+          "title": "No test server in a release build",
+          "steps": "Review the URLs reported by target-discovery.py",
+          "expected": "Only servers of the intended environment",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "ST-20",
+          "title": "Release code is obfuscated",
+          "steps": "Look at class names in the APK",
+          "expected": "Own classes are renamed in release",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        }
+      ],
+      "counts": {
+        "FAIL": 4,
+        "WARNING": 6,
+        "PASS": 1,
+        "BLOCKED": 0,
+        "NOT TESTED": 9
+      }
+    },
+    {
+      "folder": "02-server",
+      "title": "Server and project start",
+      "purpose": "The server is the right one, is reachable and exposes nothing by itself.",
+      "cases": [
+        {
+          "id": "SV-01",
+          "title": "Server answers through ZAP",
+          "steps": "GET the base URL",
+          "expected": "Any HTTP response",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "SV-02",
+          "title": "Certificate is valid",
+          "steps": "Connect with full certificate validation",
+          "expected": "Trusted chain and matching host name",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "SV-03",
+          "title": "Certificate does not expire soon",
+          "steps": "Read the end date",
+          "expected": "At least 30 days left",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "SV-04",
+          "title": "TLS 1.0 and 1.1 are refused",
+          "steps": "Offer only the old versions",
+          "expected": "Handshake fails",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "SV-05",
+          "title": "TLS 1.2 or newer is supported",
+          "steps": "Connect with a modern client",
+          "expected": "TLS 1.2 or 1.3 is negotiated",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "SV-06",
+          "title": "HTTP is redirected or closed",
+          "steps": "Request the host over port 80",
+          "expected": "Redirect to HTTPS or no answer",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "SV-07",
+          "title": "Error page shows no internals",
+          "steps": "GET a path that does not exist",
+          "expected": "No stack trace or file path",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "SV-08",
+          "title": ".env file is not served",
+          "steps": "GET /.env",
+          "expected": "Not available",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "SV-09",
+          "title": "Git repository is not served",
+          "steps": "GET /.git/HEAD",
+          "expected": "Not available",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "SV-10",
+          "title": "API documentation is not public",
+          "steps": "GET the usual Swagger and OpenAPI paths",
+          "expected": "Not available without login",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "SV-11",
+          "title": "Management endpoints are not public",
+          "steps": "GET /actuator/env /metrics and /debug",
+          "expected": "Not available without login",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "SV-12",
+          "title": "No directory listing",
+          "steps": "GET the usual upload and static folders",
+          "expected": "No index of files",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "SV-13",
+          "title": "Environment is confirmed by the user",
+          "steps": "Ask whether the server is staging test or production",
+          "expected": "The answer is recorded",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "SV-14",
+          "title": "Backend dependencies install",
+          "steps": "project-runner.py start",
+          "expected": "No error",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Only for an assessment that starts from a project",
+          "evidence": ""
+        },
+        {
+          "id": "SV-15",
+          "title": "Backend starts from the project",
+          "steps": "project-runner.py start",
+          "expected": "The port answers",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Only for an assessment that starts from a project",
+          "evidence": ""
+        },
+        {
+          "id": "SV-16",
+          "title": "Backend uses a local or test database",
+          "steps": "Read remote_services of the plan",
+          "expected": "No production host",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Only for an assessment that starts from a project",
+          "evidence": ""
+        },
+        {
+          "id": "SV-17",
+          "title": "Secrets are not in version control",
+          "steps": "Read tracked_secret_files of the plan",
+          "expected": "Empty",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Only for an assessment that starts from a project",
+          "evidence": ""
+        },
+        {
+          "id": "SV-18",
+          "title": "Backend listens on this laptop only",
+          "steps": "Read listening address during the run",
+          "expected": "127.0.0.1",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Only for an assessment that starts from a project",
+          "evidence": ""
+        },
+        {
+          "id": "SV-19",
+          "title": "Application builds from the project",
+          "steps": "project-runner.py build",
+          "expected": "An APK is produced",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Only for an assessment that starts from a project",
+          "evidence": ""
+        },
+        {
+          "id": "SV-20",
+          "title": "Application uses the tested backend",
+          "steps": "Compare the hosts in ZAP with the plan",
+          "expected": "Same server",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        }
+      ],
+      "counts": {
+        "FAIL": 0,
+        "WARNING": 0,
+        "PASS": 0,
+        "BLOCKED": 0,
+        "NOT TESTED": 20
+      }
+    },
+    {
+      "folder": "03-device",
+      "title": "Physical device",
+      "purpose": "Installation and behaviour of the application on a real phone.",
+      "cases": [
+        {
+          "id": "DV-01",
+          "title": "A phone is connected and authorized",
+          "steps": "adb-inspector.py --physical",
+          "expected": "Device state is device",
+          "severity": "",
+          "status": "PASS",
+          "reason": "The device is connected and authorized",
+          "evidence": "Example Sample Phone (mock), Android 15 (API 35), patch 2026-01-01, userdebug build"
+        },
+        {
+          "id": "DV-02",
+          "title": "The tested build is installed",
+          "steps": "Compare SHA-256 on the phone with the APK",
+          "expected": "Identical",
+          "severity": "",
+          "status": "PASS",
+          "reason": "The installed base APK is identical to the assessed file",
+          "evidence": "SHA-256 e240ed54a33f0beeedc070fbfa2f691c8a4164ffaf8c3badbda853a7f78249e4"
+        },
+        {
+          "id": "DV-03",
+          "title": "Installed application is not debuggable",
+          "steps": "Read the package flags",
+          "expected": "No DEBUGGABLE flag",
+          "severity": "",
+          "status": "FAIL",
+          "reason": "The installed application is debuggable",
+          "evidence": "flags: DEBUGGABLE HAS_CODE; granted: 1 permissions"
+        },
+        {
+          "id": "DV-04",
+          "title": "Application starts without a crash",
+          "steps": "Launch and wait",
+          "expected": "It keeps running",
+          "severity": "",
+          "status": "PASS",
+          "reason": "The application starts and keeps running",
+          "evidence": "started=True, TotalTime=812 ms, running after 10 s=True, crash=False"
+        },
+        {
+          "id": "DV-05",
+          "title": "Logs hold no sensitive data",
+          "steps": "Read the log lines of the process",
+          "expected": "No token password or personal data",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Only startup was observed (140 log lines, no pattern matched); login and other sensitive flows still need to be exercised",
+          "evidence": ""
+        },
+        {
+          "id": "DV-06",
+          "title": "Happy path works on the phone",
+          "steps": "Log in and use the main features through ZAP",
+          "expected": "Every screen loads",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-07",
+          "title": "Wrong password is refused on the phone",
+          "steps": "Log in with a wrong password",
+          "expected": "Neutral message and no access",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-08",
+          "title": "Screens stay closed after logout",
+          "steps": "Log out and press Back",
+          "expected": "No private screen returns",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-09",
+          "title": "Session ends after inactivity",
+          "steps": "Leave the application idle",
+          "expected": "Login is asked again as specified",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-10",
+          "title": "Recent-apps preview hides private data",
+          "steps": "Open the recent applications on a private screen",
+          "expected": "Content is hidden",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-11",
+          "title": "Passwords cannot be copied",
+          "steps": "Long-press the password field",
+          "expected": "No copy and hidden characters",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-12",
+          "title": "Keyboard does not learn secrets",
+          "steps": "Type a password and look for suggestions",
+          "expected": "None",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-13",
+          "title": "Denied permission is handled",
+          "steps": "Refuse each permission",
+          "expected": "No crash and no bypass",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-14",
+          "title": "Deep link needs login",
+          "steps": "Open a private deep link while logged out",
+          "expected": "Login screen",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-15",
+          "title": "Loss of network is safe",
+          "steps": "Switch on airplane mode during a request",
+          "expected": "Clear error and no cached private data",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-16",
+          "title": "Process death keeps the session safe",
+          "steps": "Stop the application and start it again",
+          "expected": "Correct session state",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-17",
+          "title": "Double tap sends one request",
+          "steps": "Tap submit twice quickly and look in ZAP",
+          "expected": "One record is created",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-18",
+          "title": "Wrong device time is handled",
+          "steps": "Move the clock one day forward",
+          "expected": "No access with an expired session",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-19",
+          "title": "Notifications hide private data",
+          "steps": "Trigger a notification on the lock screen",
+          "expected": "No private content",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "DV-20",
+          "title": "Uninstall removes the data",
+          "steps": "Uninstall install again and open",
+          "expected": "No earlier session",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        }
+      ],
+      "counts": {
+        "FAIL": 1,
+        "WARNING": 0,
+        "PASS": 3,
+        "BLOCKED": 0,
+        "NOT TESTED": 16
+      }
+    },
+    {
+      "folder": "04-traffic-and-runtime",
+      "title": "Recorded traffic and runtime behaviour",
+      "purpose": "What the application really sends and stores while it is used.",
+      "cases": [
+        {
+          "id": "TR-01",
+          "title": "All traffic uses HTTPS",
+          "steps": "Review requests recorded by ZAP",
+          "expected": "No HTTP request",
+          "severity": "",
+          "status": "FAIL",
+          "reason": "Unencrypted HTTP requests were observed",
+          "evidence": "1 HTTPS and 1 HTTP requests; HTTP hosts: img.sampleshop.example"
+        },
+        {
+          "id": "TR-02",
+          "title": "No mixed or weak TLS use",
+          "steps": "Review ZAP TLS alerts",
+          "expected": "No alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "A proxy terminates TLS, so protocol versions and ciphers of the server were not measured; use a TLS scanner on the staging host",
+          "evidence": ""
+        },
+        {
+          "id": "TR-03",
+          "title": "Security headers are present",
+          "steps": "Review ZAP header alerts",
+          "expected": "Headers that matter for an API are set",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "1 alert(s) need review (1 of medium or high risk)",
+          "evidence": "Content Security Policy (CSP) Header Not Set"
+        },
+        {
+          "id": "TR-04",
+          "title": "Cookies have security attributes",
+          "steps": "Review ZAP cookie alerts",
+          "expected": "Secure HttpOnly and SameSite",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "1 alert(s) need review (0 of medium or high risk)",
+          "evidence": "Cookie No HttpOnly Flag"
+        },
+        {
+          "id": "TR-05",
+          "title": "No sensitive data in URLs or responses",
+          "steps": "Review ZAP disclosure alerts",
+          "expected": "No alert",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "The passive rules raised no alert on the observed traffic, which is not proof of security",
+          "evidence": "2 applicable message(s)"
+        },
+        {
+          "id": "TR-06",
+          "title": "Session handling shows no weakness",
+          "steps": "Review ZAP session alerts",
+          "expected": "No alert",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "The passive rules raised no alert on the observed traffic, which is not proof of security",
+          "evidence": "1 applicable message(s)"
+        },
+        {
+          "id": "TR-07",
+          "title": "Server does not reveal its software",
+          "steps": "Review ZAP banner alerts",
+          "expected": "No product version",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "1 alert(s) need review (0 of medium or high risk)",
+          "evidence": "Server Leaks Version Information"
+        },
+        {
+          "id": "TR-08",
+          "title": "No other backend misconfiguration",
+          "steps": "Review the remaining ZAP alerts",
+          "expected": "No relevant alert",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "The passive rules raised no alert on the observed traffic, which is not proof of security",
+          "evidence": "2 applicable message(s)"
+        },
+        {
+          "id": "TR-09",
+          "title": "Local storage holds no clear secret",
+          "steps": "Observe storage calls with Frida",
+          "expected": "Encrypted or absent",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "Storage writes need review",
+          "evidence": "1 keys, 0 shared files"
+        },
+        {
+          "id": "TR-10",
+          "title": "Strong cryptography at runtime",
+          "steps": "Observe cipher calls with Frida",
+          "expected": "No weak algorithm",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "Weak algorithms were requested",
+          "evidence": "AES/ECB/PKCS5Padding (ECB mode (also the default of plain \"AES\") reveals patterns)"
+        },
+        {
+          "id": "TR-11",
+          "title": "Certificates are validated at runtime",
+          "steps": "Observe trust managers with Frida",
+          "expected": "No accept-all code",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "Platform validation is used; rejection of invalid certificates was not tested",
+          "evidence": "pinned hosts: pay.sampleshop.example"
+        },
+        {
+          "id": "TR-12",
+          "title": "Runtime network policy is strict",
+          "steps": "Observe connections with Frida",
+          "expected": "No cleartext",
+          "severity": "",
+          "status": "WARNING",
+          "reason": "Cleartext traffic is permitted, but none was observed",
+          "evidence": "NetworkSecurityPolicy.isCleartextTrafficPermitted()=true"
+        },
+        {
+          "id": "TR-13",
+          "title": "WebView settings are safe at runtime",
+          "steps": "Observe WebViews with Frida",
+          "expected": "No unsafe setting",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "No WebView was used; the related feature may not have been used",
+          "evidence": ""
+        },
+        {
+          "id": "TR-14",
+          "title": "No debugging exposure at runtime",
+          "steps": "Observe debug flags with Frida",
+          "expected": "None",
+          "severity": "",
+          "status": "FAIL",
+          "reason": "The running process is debuggable",
+          "evidence": "{'debuggable': True, 'debugger_attached': False}"
+        },
+        {
+          "id": "TR-15",
+          "title": "Application refuses an untrusted proxy",
+          "steps": "Use ZAP without installing its certificate",
+          "expected": "HTTPS connections fail",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "TR-16",
+          "title": "Third parties receive no personal data",
+          "steps": "Review requests to other hosts in ZAP",
+          "expected": "No personal data",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "TR-17",
+          "title": "Only needed personal data is sent",
+          "steps": "Review request bodies in ZAP",
+          "expected": "No unneeded field",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "TR-18",
+          "title": "Responses hold only displayed data",
+          "steps": "Compare responses with the screens",
+          "expected": "No hidden sensitive field",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "TR-19",
+          "title": "Logout reaches the server",
+          "steps": "Log out and look in ZAP",
+          "expected": "A logout request is sent",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        },
+        {
+          "id": "TR-20",
+          "title": "No traffic before consent",
+          "steps": "Start a fresh installation and look in ZAP",
+          "expected": "No tracking before consent",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "Needs a person or the agent to do it",
+          "evidence": ""
+        }
+      ],
+      "counts": {
+        "FAIL": 2,
+        "WARNING": 10,
+        "PASS": 0,
+        "BLOCKED": 0,
+        "NOT TESTED": 8
+      }
+    },
+    {
+      "folder": "05-zap-happy-path",
+      "title": "ZAP happy path",
+      "purpose": "Valid use works, and works securely. Every request is sent through ZAP.",
+      "cases": [
+        {
+          "id": "HP-01",
+          "title": "Valid login succeeds",
+          "steps": "Log in with the test account",
+          "expected": "2xx and a session",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-02",
+          "title": "Login is encrypted",
+          "steps": "Read the scheme of the login request",
+          "expected": "HTTPS",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-03",
+          "title": "Private reads work with a session",
+          "steps": "GET each private endpoint with the session",
+          "expected": "2xx",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-04",
+          "title": "Public reads work",
+          "steps": "GET each public endpoint",
+          "expected": "2xx",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-05",
+          "title": "Allowed write succeeds",
+          "steps": "Send each write marked disposable",
+          "expected": "2xx",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-06",
+          "title": "JSON has the right content type",
+          "steps": "Compare body and Content-Type",
+          "expected": "application/json for JSON",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-07",
+          "title": "Same request gives the same status",
+          "steps": "Send each private read twice",
+          "expected": "Equal status",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-08",
+          "title": "Normal responses are fast",
+          "steps": "Time each read",
+          "expected": "Below 3 seconds",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-09",
+          "title": "Password is not returned at login",
+          "steps": "Search the login response",
+          "expected": "Password absent",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-10",
+          "title": "Reads return no secret field",
+          "steps": "Search JSON keys for password hash and secret",
+          "expected": "None",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-11",
+          "title": "Session token expires",
+          "steps": "Read exp of the JWT",
+          "expected": "Present and at most 24 hours",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-12",
+          "title": "Token is signed",
+          "steps": "Read alg of the JWT",
+          "expected": "Not none",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-13",
+          "title": "Token holds no secret",
+          "steps": "Read the JWT claims",
+          "expected": "No password or card field",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-14",
+          "title": "Each login gives a new session",
+          "steps": "Log in twice",
+          "expected": "Different tokens",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-15",
+          "title": "Private responses are not cached",
+          "steps": "Read Cache-Control",
+          "expected": "no-store no-cache or private",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-16",
+          "title": "Session cookies are protected",
+          "steps": "Read Set-Cookie of the login",
+          "expected": "HttpOnly and Secure",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-17",
+          "title": "Server hides its version",
+          "steps": "Read Server and X-Powered-By",
+          "expected": "No product version",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-18",
+          "title": "HSTS is set",
+          "steps": "Read Strict-Transport-Security",
+          "expected": "Present on HTTPS",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-19",
+          "title": "Content sniffing is disabled",
+          "steps": "Read X-Content-Type-Options",
+          "expected": "nosniff",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "HP-20",
+          "title": "Logout succeeds",
+          "steps": "Log out with a fresh session",
+          "expected": "2xx or redirect",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        }
+      ],
+      "counts": {
+        "FAIL": 0,
+        "WARNING": 0,
+        "PASS": 0,
+        "BLOCKED": 0,
+        "NOT TESTED": 20
+      }
+    },
+    {
+      "folder": "06-zap-negative-path",
+      "title": "ZAP negative path",
+      "purpose": "Invalid, forbidden and hostile use is refused. Every request is sent through ZAP.",
+      "cases": [
+        {
+          "id": "NP-01",
+          "title": "Wrong password is refused",
+          "steps": "Log in with the right user and a wrong password",
+          "expected": "4xx and no session",
+          "severity": "Critical",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-02",
+          "title": "Unknown user looks like a wrong password",
+          "steps": "Compare both answers",
+          "expected": "Same status and message",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-03",
+          "title": "Empty credentials are refused",
+          "steps": "Log in with empty values",
+          "expected": "4xx",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-04",
+          "title": "Private endpoint needs a session",
+          "steps": "GET each private endpoint without a session",
+          "expected": "401 or 403",
+          "severity": "Critical",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-05",
+          "title": "Invalid token is refused",
+          "steps": "Send a random token",
+          "expected": "401 or 403",
+          "severity": "Critical",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-06",
+          "title": "Altered token is refused",
+          "steps": "Change the JWT payload and keep the signature",
+          "expected": "401 or 403",
+          "severity": "Critical",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-07",
+          "title": "Unsigned token is refused",
+          "steps": "Send the JWT with alg none",
+          "expected": "401 or 403",
+          "severity": "Critical",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-08",
+          "title": "Token stops working after logout",
+          "steps": "Log out and use the old token",
+          "expected": "401 or 403",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-09",
+          "title": "Data of another user is refused",
+          "steps": "Read an owned endpoint with the second account",
+          "expected": "403 or 404",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-10",
+          "title": "Normal user cannot use admin endpoints",
+          "steps": "GET each admin endpoint with the test account",
+          "expected": "403; a 404 needs a check of the path",
+          "severity": "Critical",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-11",
+          "title": "TRACE method is refused",
+          "steps": "Send TRACE",
+          "expected": "4xx or 501",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-12",
+          "title": "SQL injection does not log in",
+          "steps": "Log in with a SQL condition",
+          "expected": "4xx without database error",
+          "severity": "Critical",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-13",
+          "title": "NoSQL operator does not log in",
+          "steps": "Log in with an operator object",
+          "expected": "4xx",
+          "severity": "Critical",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-14",
+          "title": "SQL in a query parameter is harmless",
+          "steps": "Put a quote in each parameter",
+          "expected": "No 5xx or database error",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-15",
+          "title": "Script input is not reflected",
+          "steps": "Put a script tag in each parameter",
+          "expected": "Not returned as HTML",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-16",
+          "title": "Path traversal is refused",
+          "steps": "Put ../ sequences in each parameter",
+          "expected": "No system file content",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-17",
+          "title": "Wrong content type is refused",
+          "steps": "Send the login as text/plain",
+          "expected": "4xx",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-18",
+          "title": "Broken JSON shows no internals",
+          "steps": "Send incomplete JSON",
+          "expected": "4xx without stack trace",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-19",
+          "title": "Foreign origin is not trusted",
+          "steps": "Send an unknown Origin",
+          "expected": "Not allowed with credentials",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "NP-20",
+          "title": "Repeated wrong logins are limited",
+          "steps": "Send 10 wrong logins for an unknown user",
+          "expected": "429 423 or a growing delay",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        }
+      ],
+      "counts": {
+        "FAIL": 0,
+        "WARNING": 0,
+        "PASS": 0,
+        "BLOCKED": 0,
+        "NOT TESTED": 20
+      }
+    },
+    {
+      "folder": "07-zap-edge-cases",
+      "title": "ZAP edge cases",
+      "purpose": "Unusual but possible input is handled without errors. Every request is sent through ZAP.",
+      "cases": [
+        {
+          "id": "EC-01",
+          "title": "Empty body",
+          "steps": "Send the login without a body",
+          "expected": "4xx",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-02",
+          "title": "Null values",
+          "steps": "Send null for each login field",
+          "expected": "4xx",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-03",
+          "title": "Missing field",
+          "steps": "Leave out each login field in turn",
+          "expected": "4xx",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-04",
+          "title": "Wrong data types",
+          "steps": "Send numbers and lists for text",
+          "expected": "4xx",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-05",
+          "title": "Very long value",
+          "steps": "Send a user name of 10000 characters",
+          "expected": "4xx",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-06",
+          "title": "Very large body",
+          "steps": "Send a login body of 2 MB",
+          "expected": "4xx",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-07",
+          "title": "Arabic text and emoji",
+          "steps": "Send an Arabic and emoji user name",
+          "expected": "4xx and no server error",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-08",
+          "title": "Null byte",
+          "steps": "Send a user name with a null byte",
+          "expected": "4xx",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-09",
+          "title": "Spaces around the password",
+          "steps": "Add a space to the right password",
+          "expected": "Refused",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-10",
+          "title": "Deeply nested JSON",
+          "steps": "Send 500 nested objects",
+          "expected": "4xx",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-11",
+          "title": "Unknown extra fields",
+          "steps": "Add role admin to the login",
+          "expected": "Ignored or refused",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-12",
+          "title": "Negative number",
+          "steps": "Set numeric parameters to -1",
+          "expected": "No server error",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-13",
+          "title": "Number above the integer limit",
+          "steps": "Set numeric parameters to 99999999999999999999",
+          "expected": "No server error",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-14",
+          "title": "Text instead of a number",
+          "steps": "Set numeric parameters to abc",
+          "expected": "No server error",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-15",
+          "title": "Very large page size",
+          "steps": "Set limit to 100000",
+          "expected": "Response below 1 MB and no server error",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-16",
+          "title": "Identifier that does not exist",
+          "steps": "Use an unused identifier in the path",
+          "expected": "4xx",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-17",
+          "title": "Repeated parameter",
+          "steps": "Send each parameter twice",
+          "expected": "No server error",
+          "severity": "Low",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-18",
+          "title": "Path variants keep the access rule",
+          "steps": "Add slashes dots and capitals to private paths without a session",
+          "expected": "No access",
+          "severity": "Critical",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-19",
+          "title": "Parallel requests",
+          "steps": "Send the same read 10 times at once",
+          "expected": "Equal status without server error",
+          "severity": "Medium",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "EC-20",
+          "title": "Server works after the tests",
+          "steps": "Repeat a normal read at the end",
+          "expected": "Same status as before",
+          "severity": "High",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        }
+      ],
+      "counts": {
+        "FAIL": 0,
+        "WARNING": 0,
+        "PASS": 0,
+        "BLOCKED": 0,
+        "NOT TESTED": 20
+      }
+    },
+    {
+      "folder": "08-zap-active-scan",
+      "title": "ZAP active scan",
+      "purpose": "ZAP attacks the recorded calls with its own rules. Staging or test only, after approval.",
+      "cases": [
+        {
+          "id": "AS-01",
+          "title": "No SQL injection",
+          "steps": "Run ZAP rule 40018 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-02",
+          "title": "No reflected cross-site scripting",
+          "steps": "Run ZAP rule 40012 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-03",
+          "title": "No path traversal",
+          "steps": "Run ZAP rule 6 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-04",
+          "title": "No remote file inclusion",
+          "steps": "Run ZAP rule 7 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-05",
+          "title": "No operating system command injection",
+          "steps": "Run ZAP rule 90020 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-06",
+          "title": "No server-side code injection",
+          "steps": "Run ZAP rule 90019 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-07",
+          "title": "No server-side template injection",
+          "steps": "Run ZAP rule 90035 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-08",
+          "title": "No XML external entity",
+          "steps": "Run ZAP rule 90023 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-09",
+          "title": "No header injection",
+          "steps": "Run ZAP rule 40003 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-10",
+          "title": "No parameter tampering",
+          "steps": "Run ZAP rule 40008 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-11",
+          "title": "No server-side include",
+          "steps": "Run ZAP rule 40009 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-12",
+          "title": "No open redirect",
+          "steps": "Run ZAP rule 20019 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-13",
+          "title": "No directory browsing",
+          "steps": "Run ZAP rule 0 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-14",
+          "title": "No readable .htaccess file",
+          "steps": "Run ZAP rule 40032 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-15",
+          "title": "No readable .env file",
+          "steps": "Run ZAP rule 40034 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-16",
+          "title": "No hidden file",
+          "steps": "Run ZAP rule 40035 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-17",
+          "title": "No open Spring actuator",
+          "steps": "Run ZAP rule 40042 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-18",
+          "title": "No Log4Shell",
+          "steps": "Run ZAP rule 40043 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-19",
+          "title": "No reachable cloud metadata",
+          "steps": "Run ZAP rule 90034 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        },
+        {
+          "id": "AS-20",
+          "title": "No readable WEB-INF folder",
+          "steps": "Run ZAP rule 10045 on the recorded calls",
+          "expected": "The rule runs and raises no alert",
+          "severity": "",
+          "status": "NOT TESTED",
+          "reason": "The stage was not run",
+          "evidence": ""
+        }
+      ],
+      "counts": {
+        "FAIL": 0,
+        "WARNING": 0,
+        "PASS": 0,
+        "BLOCKED": 0,
+        "NOT TESTED": 20
+      }
+    }
+  ],
   "stages": [
     {
       "stage": "static",
@@ -1535,8 +3289,8 @@
       "tool_version": "1.0",
       "status": "completed",
       "mode": "live",
-      "started": "2026-12-30T18:56:03+03:00",
-      "finished": "2026-12-30T18:56:03+03:00",
+      "started": "2027-01-01T20:14:07+03:00",
+      "finished": "2027-01-01T20:14:07+03:00",
       "limitations": [
         "The manifest analyzer reads configuration only; code, secrets and network security files are analysed by MobSF."
       ],
@@ -1634,8 +3388,8 @@
       "tool_version": "v4.7.2 (SAMPLE DATA)",
       "status": "completed",
       "mode": "mock",
-      "started": "2026-12-30T18:56:03+03:00",
-      "finished": "2026-12-30T18:56:03+03:00",
+      "started": "2027-01-01T20:14:07+03:00",
+      "finished": "2027-01-01T20:14:07+03:00",
       "limitations": [
         "Static analysis does not prove exploitability; code results need manual review."
       ],
@@ -1686,8 +3440,8 @@
       "tool_version": "mock",
       "status": "completed",
       "mode": "mock",
-      "started": "2026-12-30T18:56:03+03:00",
-      "finished": "2026-12-30T18:56:03+03:00",
+      "started": "2027-01-01T20:14:07+03:00",
+      "finished": "2027-01-01T20:14:07+03:00",
       "limitations": [],
       "data": {
         "device": {
@@ -1737,8 +3491,8 @@
       "tool_version": "recorded",
       "status": "completed",
       "mode": "mock",
-      "started": "2026-12-30T18:56:03+03:00",
-      "finished": "2026-12-30T18:56:03+03:00",
+      "started": "2027-01-01T20:14:07+03:00",
+      "finished": "2027-01-01T20:14:07+03:00",
       "limitations": [
         "Runtime results cover only the application flows used while observing."
       ],
@@ -1747,7 +3501,7 @@
           "client": "recorded"
         },
         "seconds": 60,
-        "finished": "2026-12-30T18:56:03+03:00",
+        "finished": "2027-01-01T20:14:07+03:00",
         "event_counts": {
           "hooked": 6,
           "preference": 2,
@@ -1766,8 +3520,8 @@
       "tool_version": "mock",
       "status": "completed",
       "mode": "mock",
-      "started": "2026-12-30T18:56:03+03:00",
-      "finished": "2026-12-30T18:56:03+03:00",
+      "started": "2027-01-01T20:14:07+03:00",
+      "finished": "2027-01-01T20:14:07+03:00",
       "limitations": [
         "3 TLS connection(s) through the proxy were refused by the client, so their content was not inspected. The application or the system does not trust the ZAP certificate, or pins its own. ZAP does not record the host names.",
         "Only traffic that passed through the proxy was analysed. Pinned, native or non-HTTP connections are not visible."
@@ -1789,6 +3543,7 @@
   ],
   "stages_not_run": [
     "Dependency lookup",
+    "ZAP happy, negative and edge tests",
     "ZAP active scan"
   ],
   "limitations": [
